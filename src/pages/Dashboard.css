@@ -1,0 +1,70 @@
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+}
+
+.dashboard-header h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.date-text {
+    color: var(--text-medium);
+    margin-top: 4px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 12px;
+}
+
+/* Specific button overrides for colors from screenshot */
+.btn-success {
+    background-color: var(--success-green);
+}
+
+.btn-warning {
+    background-color: var(--warning-yellow);
+}
+
+.btn-danger {
+    background-color: var(--danger-red);
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-bottom: 12px;
+}
+
+.summary-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.summary-card .label {
+    font-size: 14px;
+    color: var(--text-medium);
+}
+
+.summary-card .value {
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.status-indicator {
+    color: var(--success-green);
+    font-weight: 500;
+    margin-bottom: 40px;
+}
+
+.tasks-container {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 24px;
+}

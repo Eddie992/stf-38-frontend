@@ -1,0 +1,113 @@
+.login-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 100vh;
+    min-height: 600px;
+}
+
+/* Left Side - Illustration */
+.login-left {
+    background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+
+.illustration-placeholder {
+    text-align: center;
+    z-index: 2;
+}
+
+.illustration-placeholder h2 {
+    font-size: 32px;
+    font-weight: 700;
+    margin-top: 24px;
+    text-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Abstract shapes for visual interest */
+.login-left::before {
+    content: '';
+    position: absolute;
+    top: -10%;
+    left: -10%;
+    width: 50%;
+    height: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 70%);
+    border-radius: 50%;
+}
+
+.login-left::after {
+    content: '';
+    position: absolute;
+    bottom: -10%;
+    right: -10%;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 60%);
+    border-radius: 50%;
+}
+
+/* Right Side - Form */
+.login-right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: white;
+}
+
+.login-form-container {
+    width: 100%;
+    max-width: 400px;
+    padding: 40px;
+}
+
+.login-form-container h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 32px;
+    color: var(--text-dark);
+}
+
+.login-form-container .form-group {
+    margin-bottom: 20px;
+}
+
+.login-form-container input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: 16px;
+    background-color: #F9FAFB;
+    transition: all 0.2s;
+}
+
+.login-form-container input:focus {
+    outline: none;
+    background-color: white;
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+}
+
+.btn-block {
+    width: 100%;
+    margin-top: 8px;
+    margin-bottom: 24px;
+}
+
+.forgot-link {
+    display: block;
+    text-align: center;
+    color: var(--primary-blue);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.forgot-link:hover {
+    text-decoration: underline;
+}

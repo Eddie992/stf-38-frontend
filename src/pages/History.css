@@ -1,0 +1,109 @@
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.history-header h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 0;
+}
+
+/* Filter Section */
+.filter-card {
+    display: flex;
+    align-items: flex-end;
+    /* Aligns buttons with inputs */
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.filter-group label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.filter-group input {
+    padding: 10px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-family: inherit;
+    color: var(--text-medium);
+    min-width: 200px;
+}
+
+/* Button overrides for this page */
+.btn-primary {
+    background-color: var(--primary-blue);
+    color: white;
+}
+
+.btn-ghost {
+    background-color: transparent;
+    color: var(--text-dark);
+    border: 1px solid var(--border-color);
+}
+
+/* Data Table */
+.table-card {
+    padding: 0;
+    /* Remove default padding for full-width table */
+    overflow: hidden;
+    /* Rounds the corners of the table */
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.history-table th {
+    background-color: #F9FAFB;
+    /* Light gray header */
+    padding: 16px 24px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-medium);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.history-table td {
+    padding: 16px 24px;
+    font-size: 14px;
+    color: var(--text-dark);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.history-table tr:last-child td {
+    border-bottom: none;
+}
+
+/* Footer Row */
+.history-table tfoot td {
+    background-color: #F3F4F6;
+    font-weight: 600;
+}
+
+/* Specific column colors from screenshot */
+.history-table td:nth-child(2),
+.history-table td:nth-child(3) {
+    color: var(--primary-blue);
+    /* Blue time text */
+}
+
+.history-table td:last-child {
+    color: var(--text-medium);
+}
