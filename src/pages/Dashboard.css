@@ -21,19 +21,6 @@
     gap: 12px;
 }
 
-/* Specific button overrides for colors from screenshot */
-.btn-success {
-    background-color: var(--success-green);
-}
-
-.btn-warning {
-    background-color: var(--warning-yellow);
-}
-
-.btn-danger {
-    background-color: var(--danger-red);
-}
-
 .summary-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -41,18 +28,19 @@
     margin-bottom: 12px;
 }
 
-.summary-card {
+/* Stat Card Specifics (Overrides Card default if needed) */
+.stat-card .common-card-body {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
 
-.summary-card .label {
+.stat-label {
     font-size: 14px;
     color: var(--text-medium);
 }
 
-.summary-card .value {
+.stat-value {
     font-size: 28px;
     font-weight: 700;
 }

@@ -1,0 +1,40 @@
+.common-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    white-space: nowrap;
+}
+
+.badge-pill {
+    border-radius: 100px;
+}
+
+/* Color Variants */
+.badge-blue {
+    background-color: #DBEAFE;
+    color: #2563EB;
+}
+
+.badge-green {
+    background-color: #D1FAE5;
+    color: #059669;
+}
+
+.badge-red {
+    background-color: #FEE2E2;
+    color: #DC2626;
+}
+
+.badge-yellow {
+    background-color: #FEF3C7;
+    color: #D97706;
+}
+
+.badge-gray {
+    background-color: #F3F4F6;
+    color: #4B5563;
+}

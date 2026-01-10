@@ -1,52 +1,53 @@
+import React from 'react';
+import Button from '../components/common/Button';
+import Table from '../components/common/Table';
+import DateRangeFilter from '../components/History/DateRangeFilter';
 import './History.css';
 
+const HISTORY_COLUMNS = [
+    { header: 'Day', accessor: 'day', className: 'font-medium' },
+    { header: 'Clock-in Time', accessor: 'clockIn', className: 'text-blue' },
+    { header: 'Clock-out Time', accessor: 'clockOut', className: 'text-blue' },
+    { header: 'Total Hours Worked', accessor: 'totalHours' },
+];
+
+const MOCK_HISTORY_DATA = [
+    { day: 'Monday, Jan 15', clockIn: '09:00 AM', clockOut: '05:30 PM', totalHours: '8h 30m' },
+    { day: 'Tuesday, Jan 16', clockIn: '09:15 AM', clockOut: '05:45 PM', totalHours: '8h 30m' },
+    { day: 'Wednesday, Jan 17', clockIn: '08:50 AM', clockOut: '05:00 PM', totalHours: '8h 10m' },
+    { day: 'Thursday, Jan 18', clockIn: '09:00 AM', clockOut: '05:00 PM', totalHours: '8h 00m' },
+    { day: 'Friday, Jan 19', clockIn: '09:30 AM', clockOut: '04:30 PM', totalHours: '7h 00m' },
+];
+
 const History = () => {
+    const handleFilter = () => { console.log('Filtering...'); };
+    const handleClear = () => { console.log('Clearing...'); };
+
+    const tableFooter = (
+        <tr>
+            <td colSpan="3">Total for selected range</td>
+            <td><strong>40h 10m</strong></td>
+        </tr>
+    );
+
     return (
         <div className="history-page">
             <div className="history-header">
                 <h1>Time Log History</h1>
-                <button className="btn btn-primary">Export Data</button>
+                <Button variant="primary" size="md">Export Data</Button>
             </div>
-            <div className="card filter-card">
-                <div className="filter-group">
-                    <label>Start Date</label>
-                    <input type="date" value="2024-01-15" />
-                </div>
-                <div className="filter-group">
-                    <label>End Date</label>
-                    <input type="date" value="2024-01-19" />
-                </div>
-                <button className="btn btn-primary">Filter</button>
-                <button className="btn btn-ghost">Clear</button>
+
+            <div className="mb-6">
+                <DateRangeFilter onFilter={handleFilter} onClear={handleClear} />
             </div>
-            <div className="card table-card">
-                <table className="history-table">
-                    <thead>
-                        <tr>
-                            <th>Day</th>
-                            <th>Clock-in Time</th>
-                            <th>Clock-out Time</th>
-                            <th>Total Hours Worked</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Monday, Jan 15</td>
-                            <td>09:00 AM</td>
-                            <td>05:30 PM</td>
-                            <td>8h 30m</td>
-                        </tr>
-                        {/* Add more rows based on your screenshot */}
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <td colSpan="3">Total for selected range</td>
-                            <td><strong>42h 00m</strong></td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
+
+            <Table
+                columns={HISTORY_COLUMNS}
+                data={MOCK_HISTORY_DATA}
+                footer={tableFooter}
+            />
         </div>
     );
 };
+
 export default History;
