@@ -1,39 +1,20 @@
 @import url('https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&family=Dancing+Script:wght@700&display=swap');
 
 :root {
-  /* Brand Colors */
   --primary-blue: #2908a0d8;
-  /* The blue used for "Update Task" and toggles */
   --primary-bg: #F3F4F6;
-  /* The light gray background of the whole app */
-
-  /* Status Colors */
   --success-green: #22C55E;
-  /* "Clock In" button */
   --warning-yellow: #EAB308;
-  /* "Start Lunch Break" button */
   --danger-red: #EF4444;
-  /* "Clock Out" button */
-
-  /* Text Colors */
   --text-dark: #111827;
-  /* Main headings (e.g., "Welcome, John!") */
   --text-medium: #4B5563;
-  /* Secondary text, labels */
   --text-light: #9CA3AF;
-  /* Placeholders, less important text */
-
-  /* Component Colors */
   --white: #FFFFFF;
   --border-color: #E5E7EB;
-  /* Light grey borders around cards */
-
-  /* Spacing & Radius */
   --radius-md: 8px;
-  /* Standard rounded corners */
   --radius-lg: 12px;
-  /* Larger cards */
   --sidebar-width: 280px;
+  --sidebar-collapsed-width: 70px;
 }
 
 body {
@@ -49,7 +30,6 @@ body {
   box-sizing: border-box;
 }
 
-/* Helper Utilities */
 .card {
   background: var(--white);
   border-radius: var(--radius-lg);

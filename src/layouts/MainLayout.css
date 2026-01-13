@@ -6,13 +6,15 @@
 .main-content {
     flex: 1;
     margin-left: var(--sidebar-width);
-    /* Leaves space for the fixed sidebar */
     padding: 40px;
     background-color: var(--primary-bg);
-    transition: margin-left 0.3s ease;
+    transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Mobile Header (Hidden on Desktop) */
+.main-content.expanded {
+    margin-left: var(--sidebar-collapsed-width);
+}
+
 .mobile-header {
     display: none;
     position: fixed;
@@ -43,12 +45,10 @@
     color: var(--text-dark);
 }
 
-/* Overlay (Hidden on Desktop) */
 .sidebar-overlay {
     display: none;
 }
 
-/* --- Mobile Styles --- */
 @media (max-width: 768px) {
     .layout-container {
         flex-direction: column;
@@ -56,10 +56,12 @@
 
     .main-content {
         margin-left: 0;
-        /* Remove sidebar margin */
         padding: 20px;
         padding-top: 80px;
-        /* Space for mobile header */
+    }
+
+    .main-content.expanded {
+        margin-left: 0;
     }
 
     .mobile-header {
@@ -75,7 +77,6 @@
         bottom: 0;
         background-color: rgba(0, 0, 0, 0.5);
         z-index: 45;
-        /* Below sidebar (50) but above content */
         animation: fadeIn 0.2s ease-out;
     }
 }

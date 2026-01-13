@@ -1,45 +1,60 @@
-import React from 'react';
-import { Activity, X } from 'lucide-react';
+import { Activity, ChevronLeft, ChevronRight } from 'lucide-react';
 import { NAV_ITEMS } from '../../config/navigation';
 import SidebarItem from './SidebarItem';
 import UserProfile from './UserProfile';
 import './Sidebar.css';
 
-const Sidebar = ({ isOpen, onClose }) => {
+const MOBILE_BREAKPOINT = 768;
+
+const Sidebar = ({ isOpen, onClose, onToggle }) => {
+    const handleNavClick = () => {
+        if (window.innerWidth <= MOBILE_BREAKPOINT) {
+            onClose();
+        }
+    };
+
     return (
-        <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
-            {/* 1. Logo Section */}
+        <aside className={`sidebar ${isOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
             <div className="sidebar-header">
                 <div className="logo-icon">
                     <Activity size={20} strokeWidth={2.5} />
                 </div>
-                <h1 className="logo-text">STF-38</h1>
-
-                {/* Mobile Close Button */}
-                <button className="close-sidebar-btn" onClick={onClose} aria-label="Close menu">
-                    <X size={20} />
-                </button>
+                {isOpen && <h1 className="logo-text">STF-38</h1>}
             </div>
 
-            {/* 2. Navigation Links */}
             <nav className="sidebar-nav">
                 <ul>
                     {NAV_ITEMS.map((item) => (
-                        <div key={item.path} onClick={onClose}>
-                            <SidebarItem {...item} />
+                        <div key={item.path} onClick={handleNavClick}>
+                            <SidebarItem {...item} isCollapsed={!isOpen} />
                         </div>
                     ))}
                 </ul>
             </nav>
 
-            {/* 3. User Profile Section */}
             <div className="sidebar-footer">
                 <UserProfile
                     name="John Doe"
                     role="Software Engineer"
                     avatarInitials="JD"
+                    isCollapsed={!isOpen}
                 />
             </div>
+
+            <div className="sidebar-toggle-container">
+                <button
+                    className="sidebar-toggle-btn desktop-only"
+                    onClick={onToggle}
+                    aria-label={isOpen ? "Collapse sidebar" : "Expand sidebar"}
+                    title={isOpen ? "Collapse sidebar" : "Expand sidebar"}
+                >
+                    {isOpen ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}
+                </button>
+            </div>
+
+            <button className="close-sidebar-btn-mobile mobile-only" onClick={onClose} aria-label="Close menu">
+                <span>&times;</span>
+            </button>
         </aside>
     );
 };
