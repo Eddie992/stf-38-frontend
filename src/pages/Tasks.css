@@ -100,6 +100,28 @@
 }
 
 /* Button overrides for this page */
+/* ... existing styles ... */
 .todo-input-group .btn-primary {
     padding: 10px 20px;
+}
+
+/* --- Mobile Styles --- */
+@media (max-width: 768px) {
+    .tasks-layout {
+        grid-template-columns: 1fr;
+        /* Stack columns */
+    }
+
+    .task-header {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .todo-input-group {
+        flex-direction: column;
+    }
+
+    .todo-input-group button {
+        width: 100%;
+    }
 }
