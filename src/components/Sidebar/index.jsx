@@ -1,4 +1,5 @@
 import { Activity, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useAuth } from '../../hooks/useAuth';
 import { NAV_ITEMS } from '../../config/navigation';
 import SidebarItem from './SidebarItem';
 import UserProfile from './UserProfile';
@@ -7,10 +8,18 @@ import './Sidebar.css';
 const MOBILE_BREAKPOINT = 768;
 
 const Sidebar = ({ isOpen, onClose, onToggle }) => {
+    const { user, logout } = useAuth();
+
     const handleNavClick = () => {
         if (window.innerWidth <= MOBILE_BREAKPOINT) {
             onClose();
         }
+    };
+
+    const getInitials = (firstName, lastName) => {
+        const first = firstName?.charAt(0).toUpperCase() || '';
+        const last = lastName?.charAt(0).toUpperCase() || '';
+        return `${first}${last}` || 'U';
     };
 
     return (
@@ -34,10 +43,11 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
 
             <div className="sidebar-footer">
                 <UserProfile
-                    name="John Doe"
-                    role="Software Engineer"
-                    avatarInitials="JD"
+                    name={user ? `${user.first_name} ${user.last_name}` : 'Guest User'}
+                    role={user?.position || 'Employee'}
+                    avatarInitials={user ? getInitials(user.first_name, user.last_name) : 'GU'}
                     isCollapsed={!isOpen}
+                    onLogout={logout}
                 />
             </div>
 

@@ -1,30 +1,31 @@
 // API Configuration
-export const API_BASE_URL = 'http://localhost:8000/api';
+export const API_BASE_URL = 'http://localhost:8000/api/';
 
-// MOCK MODE - Set to true to use mock data instead of real API
-export const USE_MOCK_API = true;
+// MOCK MODE - Set to false to use real API
+export const USE_MOCK_API = false;
 
-// API Endpoints (placeholders - update with actual Django endpoints)
+// API Endpoints - Updated to match backend-django users/urls.py
+// Using relative paths WITHOUT leading slashes to work correctly with axios baseURL
 export const API_ENDPOINTS = {
     // Authentication
-    LOGIN: '/auth/login/',
-    LOGOUT: '/auth/logout/',
-    REFRESH_TOKEN: '/auth/refresh/',
-    CURRENT_USER: '/auth/user/',
+    LOGIN: 'user/login/',
+    LOGOUT: 'user/logout/',
+    REFRESH_TOKEN: 'user/token/refresh/',
+    CURRENT_USER: 'user/me/',
 
-    // Time Tracking
-    CLOCK_IN: '/timetrack/clock-in/',
-    CLOCK_OUT: '/timetrack/clock-out/',
-    MY_RECORDS: '/timetrack/my-records/',
-    ALL_RECORDS: '/timetrack/all-records/',
+    // Time Tracking (Endpoints in timeseries app)
+    CLOCK_IN: 'timeseries/clock-in/',
+    CLOCK_OUT: 'timeseries/clock-out/',
+    MY_RECORDS: 'timeseries/my-records/',
+    ALL_RECORDS: 'timeseries/all-records/',
 
     // Supervisor
-    PENDING_APPROVALS: '/timetrack/pending-approvals/',
-    APPROVE_RECORD: '/timetrack/approve/',
-    REJECT_RECORD: '/timetrack/reject/',
+    PENDING_APPROVALS: 'timeseries/pending-approvals/',
+    APPROVE_RECORD: 'timeseries/approve/',
+    REJECT_RECORD: 'timeseries/reject/',
 
     // Notes
-    ADD_NOTE: '/timetrack/add-note/',
+    ADD_NOTE: 'timeseries/add-note/',
 };
 
 // User Roles

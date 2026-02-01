@@ -68,13 +68,37 @@
 .login-form-container h1 {
     font-size: 32px;
     font-weight: 800;
-    margin-bottom: 32px;
+    margin-bottom: 8px;
     color: var(--text-dark);
+}
+
+.subtitle {
+    color: var(--text-medium);
+    margin-bottom: 32px;
+}
+
+.error-message {
+    background-color: #FEF2F2;
+    color: #DC2626;
+    padding: 12px;
+    border-radius: var(--radius-md);
+    margin-bottom: 24px;
+    font-size: 14px;
+    border: 1px solid #FEE2E2;
 }
 
 .login-form-container .form-group {
     margin-bottom: 20px;
 }
+
+.login-form-container .form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-medium);
+    margin-bottom: 6px;
+}
+
 
 .login-form-container input {
     width: 100%;
@@ -106,8 +130,26 @@
     text-decoration: none;
     font-weight: 500;
     font-size: 14px;
+    margin-bottom: 16px;
 }
 
 .forgot-link:hover {
+    text-decoration: underline;
+}
+
+.signup-link {
+    text-align: center;
+    color: var(--text-medium);
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+.signup-link a {
+    color: var(--primary-blue);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.signup-link a:hover {
     text-decoration: underline;
 }
