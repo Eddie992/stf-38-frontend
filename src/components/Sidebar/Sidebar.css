@@ -1,8 +1,8 @@
 .sidebar {
     width: var(--sidebar-width);
     height: 100vh;
-    background-color: var(--white);
-    border-right: 1px solid var(--border-color);
+    background-color: var(--sidebar-bg);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
     display: flex;
     flex-direction: column;
     position: fixed;
@@ -21,7 +21,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     min-height: 80px;
     justify-content: center;
 }
@@ -34,7 +34,7 @@
 .logo-icon {
     width: 32px;
     height: 32px;
-    background-color: var(--primary-blue);
+    background-color: var(--sidebar-accent);
     color: white;
     border-radius: 8px;
     display: flex;
@@ -48,7 +48,7 @@
     font-family: 'Dancing Script', cursive;
     font-size: 24px;
     font-weight: 700;
-    color: var(--text-dark);
+    color: var(--sidebar-text);
     margin: 0;
     white-space: nowrap;
     overflow: hidden;
@@ -72,7 +72,7 @@
     align-items: center;
     gap: 12px;
     padding: 12px 24px;
-    color: var(--text-medium);
+    color: var(--sidebar-text);
     text-decoration: none;
     font-weight: 400;
     font-size: 14px;
@@ -104,14 +104,15 @@
 }
 
 .nav-item:hover {
-    background-color: var(--primary-bg);
-    color: var(--primary-blue);
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--white);
 }
 
 .nav-item.active {
-    background-color: #EFF6FF;
-    color: var(--primary-blue);
-    border-left-color: var(--primary-blue);
+    background-color: var(--sidebar-active-bg);
+    color: #1E293B;
+    /* Dark slate for contrast on light active bg */
+    border-left-color: var(--sidebar-accent);
     font-weight: 600;
 }
 
@@ -128,7 +129,7 @@
     transform: translateY(-50%);
     width: 3px;
     height: 60%;
-    background-color: var(--primary-blue);
+    background-color: var(--sidebar-accent);
 }
 
 .sidebar-footer {
@@ -157,7 +158,7 @@
 }
 
 .user-info-wrapper:hover .user-info {
-    background-color: var(--primary-bg);
+    background-color: rgba(255, 255, 255, 0.1);
 }
 
 .sidebar.sidebar-closed .user-info {
@@ -168,8 +169,8 @@
 .avatar {
     width: 40px;
     height: 40px;
-    background-color: #E0E7FF;
-    color: var(--primary-blue);
+    background-color: rgba(255, 255, 255, 0.2);
+    color: var(--sidebar-text);
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -188,7 +189,7 @@
 .user-name {
     font-weight: 600;
     font-size: 14px;
-    color: var(--text-dark);
+    color: var(--sidebar-text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -196,7 +197,7 @@
 
 .user-role {
     font-size: 12px;
-    color: var(--text-light);
+    color: rgba(255, 248, 222, 0.7);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -209,9 +210,9 @@
     width: 100%;
     padding: 10px 12px;
     margin-top: 8px;
-    background-color: #FEF2F2;
-    color: #DC2626;
-    border: 1px solid #FEE2E2;
+    background-color: transparent;
+    color: var(--sidebar-accent);
+    border: 1px solid var(--sidebar-accent);
     border-radius: var(--radius-md);
     font-size: 14px;
     font-weight: 500;
@@ -220,9 +221,9 @@
 }
 
 .logout-btn:hover {
-    background-color: #DC2626;
+    background-color: var(--sidebar-accent);
     color: white;
-    border-color: #DC2626;
+    border-color: var(--sidebar-accent);
 }
 
 .logout-btn span {
@@ -243,20 +244,20 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background-color: #F3F4F6;
-    border: 1px solid var(--border-color);
+    background-color: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     transition: all 0.2s;
-    color: var(--text-medium);
+    color: var(--sidebar-text);
 }
 
 .sidebar-toggle-btn:hover {
-    background-color: #E5E7EB;
-    color: var(--primary-blue);
-    border-color: var(--primary-blue);
+    background-color: var(--sidebar-active-bg);
+    color: #1E293B;
+    border-color: var(--sidebar-active-bg);
 }
 
 .close-sidebar-btn-mobile {
@@ -267,7 +268,7 @@
     background: none;
     border: none;
     font-size: 28px;
-    color: var(--text-medium);
+    color: var(--sidebar-text);
     cursor: pointer;
     padding: 4px;
     line-height: 1;

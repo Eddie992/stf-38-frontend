@@ -1,17 +1,59 @@
-import React from 'react';
-import Card from '../components/common/Card';
+import { useState, useEffect } from 'react';
+import { useAuth } from '../hooks/useAuth';
+import { useTimeTrack } from '../context/TimeTrackContext';
+import { getMyRecords } from '../api/timetrack';
+import { CLOCK_STATES } from '../utils/constants';
+import { formatHours, formatTime, getFirstDayOfMonth, getToday, calculateTotalHours } from '../utils/timeUtils';
 import Button from '../components/common/Button';
 import StatCard from '../components/Dashboard/StatCard';
 import TaskSection from '../components/Dashboard/TaskSection';
 import './Dashboard.css';
 
-const STATS_DATA = [
-    { label: 'Total Hours Worked', value: '4h 30m' },
-    { label: 'Start Time', value: '9:02 AM' },
-    { label: 'Total Break Time', value: '30m' },
-];
-
 const Dashboard = () => {
+    const { user } = useAuth();
+    const { clockStatus, loading, handleClockIn, handleStartBreak, handleEndBreak, handleClockOut } = useTimeTrack();
+
+    // State for dashboard statistics
+    const [stats, setStats] = useState({
+        monthlyHours: '0h',
+        todayClockIn: '--',
+        todayClockOut: '--',
+        overtime: '0h'
+    });
+    const [statsLoading, setStatsLoading] = useState(true);
+
+    // Fetch dashboard stats on mount and when clock status changes
+    useEffect(() => {
+        fetchDashboardStats();
+    }, [clockStatus]);
+
+    const fetchDashboardStats = async () => {
+        setStatsLoading(true);
+        try {
+            // Get current month's records
+            const monthStart = getFirstDayOfMonth();
+            const monthData = await getMyRecords({ start_date: monthStart });
+
+            // Calculate monthly total hours
+            const totalHours = calculateTotalHours(monthData);
+
+            // Get today's record
+            const today = getToday();
+            const todayRecord = monthData.find(r => r.date === today);
+
+            setStats({
+                monthlyHours: formatHours(totalHours),
+                todayClockIn: formatTime(todayRecord?.start_time),
+                todayClockOut: formatTime(todayRecord?.end_time),
+                overtime: '0h' // Placeholder for future implementation
+            });
+        } catch (error) {
+            console.error('Failed to fetch dashboard stats:', error);
+        } finally {
+            setStatsLoading(false);
+        }
+    };
+
     const todayDate = new Date().toLocaleDateString('en-US', {
         weekday: 'long',
         month: 'long',
@@ -19,31 +61,112 @@ const Dashboard = () => {
         year: 'numeric'
     });
 
+    const getGreeting = () => {
+        const hour = new Date().getHours();
+        if (hour >= 5 && hour < 12) return 'Good morning';
+        if (hour >= 12 && hour < 17) return 'Good afternoon';
+        return 'Good evening';
+    };
+
+
+
     return (
         <div className="dashboard">
             <div className="dashboard-header">
                 <div className="header-left">
-                    <h1>Welcome, John!</h1>
+                    <h1>{getGreeting()}, {user?.first_name || 'Guest'}!</h1>
                     <p className="date-text">Today is {todayDate}</p>
+                    <p className="status-text">
+                        {clockStatus === CLOCK_STATES.CLOCKED_IN && 'You are clocked in'}
+                        {clockStatus === CLOCK_STATES.ON_BREAK && 'You are on break'}
+                        {clockStatus === CLOCK_STATES.BREAK_ENDED && 'Welcome back!'}
+                        {clockStatus === CLOCK_STATES.NOT_CLOCKED_IN && 'Ready to start your day?'}
+                        {clockStatus === CLOCK_STATES.CLOCKED_OUT && 'You have clocked out'}
+                    </p>
                 </div>
                 <div className="header-actions">
-                    <Button variant="success">Clock In</Button>
-                    <Button variant="warning">Start Lunch Break</Button>
-                    <Button variant="danger">Clock Out</Button>
+                    {loading ? (
+                        <div style={{ color: '#666', fontStyle: 'italic' }}>Loading...</div>
+                    ) : (
+                        <>
+                            {/* NOT CLOCKED IN: Show Clock In */}
+                            {clockStatus === CLOCK_STATES.NOT_CLOCKED_IN && (
+                                <Button
+                                    variant="black"
+                                    disabled={loading}
+                                    onClick={handleClockIn}
+                                >
+                                    Clock In
+                                </Button>
+                            )}
+
+                            {/* CLOCKED IN: Show Start Break and Clock Out */}
+                            {clockStatus === CLOCK_STATES.CLOCKED_IN && (
+                                <>
+                                    <Button
+                                        variant="black"
+                                        disabled={loading}
+                                        onClick={handleStartBreak}
+                                    >
+                                        Start Lunch Break
+                                    </Button>
+                                    <Button
+                                        variant="outline-black"
+                                        disabled={loading}
+                                        onClick={handleClockOut}
+                                    >
+                                        Clock Out
+                                    </Button>
+                                </>
+                            )}
+
+                            {/* ON BREAK: Show End Break */}
+                            {clockStatus === CLOCK_STATES.ON_BREAK && (
+                                <Button
+                                    variant="black"
+                                    disabled={loading}
+                                    onClick={handleEndBreak}
+                                >
+                                    End Break
+                                </Button>
+                            )}
+
+                            {/* BREAK ENDED: Show Clock Out */}
+                            {clockStatus === CLOCK_STATES.BREAK_ENDED && (
+                                <Button
+                                    variant="black"
+                                    disabled={loading}
+                                    onClick={handleClockOut}
+                                >
+                                    Clock Out
+                                </Button>
+                            )}
+                        </>
+                    )}
                 </div>
             </div>
 
+
+
             <div className="summary-grid">
-                {STATS_DATA.map((stat) => (
-                    <StatCard
-                        key={stat.label}
-                        label={stat.label}
-                        value={stat.value}
-                    />
-                ))}
+                <StatCard
+                    label="Hours Worked This Month"
+                    value={statsLoading ? 'Loading...' : stats.monthlyHours}
+                />
+                <StatCard
+                    label="Today's Clock In"
+                    value={statsLoading ? 'Loading...' : stats.todayClockIn}
+                />
+                <StatCard
+                    label="Today's Clock Out"
+                    value={statsLoading ? 'Loading...' : stats.todayClockOut}
+                />
+                <StatCard
+                    label="Overtime (Coming Soon)"
+                    value={statsLoading ? 'Loading...' : stats.overtime}
+                />
             </div>
 
-            <p className="status-indicator">You are clocked in</p>
 
             <div className="tasks-container">
                 <TaskSection title="Supervisor Pushed Tasks" emptyMessage="No tasks assigned yet.">

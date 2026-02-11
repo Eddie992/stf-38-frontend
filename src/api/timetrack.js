@@ -23,6 +23,30 @@ export const clockOut = async () => {
 };
 
 /**
+ * Start lunch break
+ * @returns {Promise} Response with break start data
+ */
+export const startBreak = async () => {
+    if (USE_MOCK_API) {
+        return { message: 'Break started successfully', timestamp: new Date().toISOString() };
+    }
+    const response = await axiosInstance.post(API_ENDPOINTS.START_BREAK);
+    return response.data;
+};
+
+/**
+ * End lunch break
+ * @returns {Promise} Response with break end data
+ */
+export const endBreak = async () => {
+    if (USE_MOCK_API) {
+        return { message: 'Break ended successfully', timestamp: new Date().toISOString() };
+    }
+    const response = await axiosInstance.post(API_ENDPOINTS.END_BREAK);
+    return response.data;
+};
+
+/**
  * Get employee's own time records
  * @param {Object} params - Query parameters (e.g., date range, filters)
  * @returns {Promise} Response with time records

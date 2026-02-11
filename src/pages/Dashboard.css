@@ -2,18 +2,41 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 32px;
+    background: var(--white);
+    padding: 24px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    margin-bottom: 24px;
+}
+
+.header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
 .dashboard-header h1 {
-    font-size: 32px;
-    font-weight: 800;
+    font-size: 20px;
+    font-weight: 700;
+    color: #F59E0B;
+    /* Warm orange/gold */
     margin: 0;
+    line-height: 1.2;
 }
 
 .date-text {
-    color: var(--text-medium);
-    margin-top: 4px;
+    color: var(--text-light);
+    font-size: 13px;
+    margin: 0;
+    font-weight: 400;
+}
+
+.status-text {
+    color: var(--primary-blue);
+    font-size: 14px;
+    font-weight: 500;
+    margin: 4px 0 0 0;
 }
 
 .header-actions {
@@ -21,9 +44,20 @@
     gap: 12px;
 }
 
+.error-banner {
+    background-color: #FEF2F2;
+    color: #DC2626;
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    margin-bottom: 24px;
+    border: 1px solid #FEE2E2;
+    font-size: 14px;
+    font-weight: 500;
+}
+
 .summary-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 24px;
     margin-bottom: 12px;
 }
@@ -45,11 +79,6 @@
     font-weight: 700;
 }
 
-.status-indicator {
-    color: var(--success-green);
-    font-weight: 500;
-    margin-bottom: 40px;
-}
 
 /* ... existing styles ... */
 
@@ -57,6 +86,14 @@
     display: grid;
     grid-template-columns: 2fr 1fr;
     gap: 24px;
+}
+
+/* --- Tablet Styles --- */
+@media (max-width: 1024px) {
+    .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+        /* 2 columns on tablets */
+    }
 }
 
 /* --- Mobile Styles --- */

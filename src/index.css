@@ -2,7 +2,7 @@
 
 :root {
   --primary-blue: #2908a0d8;
-  --primary-bg: #F3F4F6;
+  --primary-bg: #CBD5E1;
   --success-green: #22C55E;
   --warning-yellow: #EAB308;
   --danger-red: #EF4444;
@@ -15,6 +15,12 @@
   --radius-lg: 12px;
   --sidebar-width: 280px;
   --sidebar-collapsed-width: 70px;
+
+  /* Sidebar Palette */
+  --sidebar-bg: #576A8F;
+  --sidebar-active-bg: #B7BDF7;
+  --sidebar-text: #FFF8DE;
+  --sidebar-accent: #FF7444;
 }
 
 body {
@@ -31,7 +37,8 @@ body {
 }
 
 .card {
-  background: var(--white);
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(8px);
   border-radius: var(--radius-lg);
   padding: 24px;
   border: 1px solid var(--border-color);
