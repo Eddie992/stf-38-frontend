@@ -1,0 +1,314 @@
+/* ── Team Management Page ─────────────────────────────────────────────────── */
+
+.tm-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 28px;
+    margin-top: 24px;
+}
+
+.tm-section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tm-count-badge {
+    background: #6366F1;
+    color: white;
+    font-size: 0.72rem;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 2px 9px;
+    min-width: 22px;
+    text-align: center;
+}
+
+.tm-empty-state {
+    text-align: center;
+    padding: 48px;
+    color: #888;
+    font-size: 0.95rem;
+}
+
+/* ── Table ─────────────────────────────────────────────────────────────────── */
+
+.tm-table-wrapper {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+}
+
+.tm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.tm-table thead th {
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #888;
+    background: rgba(0, 0, 0, 0.03);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+}
+
+.tm-table tbody tr {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    transition: background 0.15s;
+}
+
+.tm-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.tm-table tbody tr:hover {
+    background: rgba(0, 0, 0, 0.02);
+}
+
+.tm-table td {
+    padding: 14px 16px;
+    vertical-align: middle;
+}
+
+.tm-name {
+    font-weight: 600;
+}
+
+/* ── View button (table row) ───────────────────────────────────────────────── */
+
+.tm-btn-view {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border: 1.5px solid rgba(99, 102, 241, 0.3);
+    color: #6366F1;
+    background: rgba(99, 102, 241, 0.07);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.tm-btn-view:hover {
+    background: rgba(99, 102, 241, 0.14);
+    border-color: #6366F1;
+}
+
+/* ── Panel (Right Side Drawer) ─────────────────────────────────────────────── */
+
+.tm-panel-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    transition: opacity 0.3s ease;
+}
+
+.tm-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 500px;
+    background: #fff;
+    box-shadow: -10px 0 40px rgba(0, 0, 0, 0.15);
+    z-index: 1001;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tm-panel.open {
+    transform: translateX(0);
+}
+
+.tm-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 24px 28px;
+    background: #FAFAFA;
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.tm-panel-header h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #111;
+    margin: 0 0 4px;
+}
+
+.tm-panel-sub {
+    font-size: 0.9rem;
+    color: #6B7280;
+    margin: 0;
+}
+
+.tm-panel-close {
+    background: #fff;
+    border: 1px solid #E5E7EB;
+    cursor: pointer;
+    color: #6B7280;
+    padding: 6px;
+    border-radius: 8px;
+    display: flex;
+    flex-shrink: 0;
+    transition: all 0.15s;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.tm-panel-close:hover {
+    background: #F3F4F6;
+    color: #111;
+    border-color: #D1D5DB;
+}
+
+.tm-panel-body {
+    padding: 28px;
+    color: #111;
+    flex: 1;
+    overflow-y: auto;
+}
+
+/* ── Fields Grid ───────────────────────────────────────────────────────────── */
+
+.tm-fields-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.tm-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.tm-field-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #9CA3AF;
+}
+
+.tm-field-value {
+    font-size: 0.95rem;
+    color: #111;
+    padding: 10px 12px;
+    background: #F9FAFB;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+}
+
+.tm-empty {
+    color: #9CA3AF;
+    font-style: italic;
+}
+
+/* ── Request Changes textarea ──────────────────────────────────────────────── */
+
+.tm-feedback-section {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid #E5E7EB;
+}
+
+.tm-feedback-label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #111;
+    margin-bottom: 12px;
+}
+
+.tm-feedback-textarea {
+    width: 100%;
+    border: 1.5px solid #D1D5DB;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 0.92rem;
+    resize: vertical;
+    color: #111;
+    font-family: inherit;
+    transition: border-color 0.15s;
+    box-sizing: border-box;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.tm-feedback-textarea:focus {
+    outline: none;
+    border-color: #6366F1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+/* ── Panel Footer ──────────────────────────────────────────────────────────── */
+
+.tm-panel-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 20px 28px;
+    border-top: 1px solid #E5E7EB;
+    background: #fff;
+}
+
+/* shared base */
+.tm-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 20px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+}
+
+.tm-btn:hover {
+    opacity: 0.88;
+    transform: translateY(-1px);
+}
+
+.tm-btn:active {
+    transform: translateY(0);
+}
+
+.tm-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.tm-btn-approve {
+    background: #111;
+    color: #fff;
+}
+
+.tm-btn-reject {
+    background: rgba(239, 68, 68, 0.1);
+    color: #DC2626;
+    border: 1.5px solid rgba(239, 68, 68, 0.25);
+}
+
+.tm-btn-ghost {
+    background: none;
+    color: #6B7280;
+    border: 1.5px solid #E5E7EB;
+}

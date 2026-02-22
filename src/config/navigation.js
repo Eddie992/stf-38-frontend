@@ -1,4 +1,4 @@
-import { LayoutDashboard, Clock, CheckSquare, Settings } from 'lucide-react';
+import { LayoutDashboard, Clock, CheckSquare, Settings, Users } from 'lucide-react';
 
 export const NAV_ITEMS = [
     {
@@ -15,6 +15,12 @@ export const NAV_ITEMS = [
         label: 'My Tasks',
         path: '/tasks',
         icon: CheckSquare,
+    },
+    {
+        label: 'Team Management',
+        path: '/team-management',
+        icon: Users,
+        roles: ['supervisor', 'admin'],
     },
     {
         label: 'Settings',

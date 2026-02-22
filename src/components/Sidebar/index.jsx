@@ -1,14 +1,32 @@
+import React, { useState, useEffect } from 'react';
 import { Activity, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { NAV_ITEMS } from '../../config/navigation';
 import SidebarItem from './SidebarItem';
 import UserProfile from './UserProfile';
+import axiosInstance from '../../api/axios';
+import { API_ENDPOINTS } from '../../utils/constants';
 import './Sidebar.css';
 
 const MOBILE_BREAKPOINT = 768;
 
 const Sidebar = ({ isOpen, onClose, onToggle }) => {
     const { user, logout } = useAuth();
+    const [pendingCount, setPendingCount] = useState(0);
+
+    useEffect(() => {
+        if (user?.role === 'supervisor' || user?.role === 'admin') {
+            const fetchPendingCount = async () => {
+                try {
+                    const response = await axiosInstance.get(API_ENDPOINTS.PENDING_SUBORDINATES);
+                    setPendingCount(response.data.length);
+                } catch (err) {
+                    console.error('Failed to fetch pending count:', err);
+                }
+            };
+            fetchPendingCount();
+        }
+    }, [user?.role]);
 
     const handleNavClick = () => {
         if (window.innerWidth <= MOBILE_BREAKPOINT) {
@@ -33,9 +51,13 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
 
             <nav className="sidebar-nav">
                 <ul>
-                    {NAV_ITEMS.map((item) => (
+                    {NAV_ITEMS.filter(item => !item.roles || item.roles.includes(user?.role)).map((item) => (
                         <div key={item.path} onClick={handleNavClick}>
-                            <SidebarItem {...item} isCollapsed={!isOpen} />
+                            <SidebarItem 
+                                {...item} 
+                                isCollapsed={!isOpen} 
+                                badge={item.path === '/team-management' ? pendingCount : 0}
+                            />
                         </div>
                     ))}
                 </ul>

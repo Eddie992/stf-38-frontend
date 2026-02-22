@@ -1,39 +1,45 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useState, useEffect } from 'react';
 import { login as apiLogin, logout as apiLogout, getStoredUser, isAuthenticated } from '../api/auth';
+import axiosInstance from '../api/axios';
+import { API_ENDPOINTS, STORAGE_KEYS } from '../utils/constants';
 import { USER_ROLES } from '../utils/constants';
 
-const AuthContext = createContext(null);
-
-export { AuthContext };
+export const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [isAuth, setIsAuth] = useState(false);
 
-    // Check authentication status on mount
+    // On mount, hydrate from localStorage
     useEffect(() => {
-        const checkAuth = () => {
-            if (isAuthenticated()) {
-                const userData = getStoredUser();
-                setUser(userData);
-                setIsAuth(true);
-            }
-            setLoading(false);
-        };
-
-        checkAuth();
+        if (isAuthenticated()) {
+            setUser(getStoredUser());
+        }
+        setLoading(false);
     }, []);
 
-    const login = async (credentials) => {
+    /**
+     * Fetches fresh user data from the server and updates both
+     * the React state and localStorage. Called after onboarding
+     * so that role/is_approved are immediately reflected in routing guards.
+     */
+    const refreshUser = async () => {
         try {
-            const data = await apiLogin(credentials);
-            setUser(data.user);
-            setIsAuth(true);
-            return data;
-        } catch (error) {
-            throw error;
+            const response = await axiosInstance.get(API_ENDPOINTS.CURRENT_USER);
+            const freshUser = response.data;
+            localStorage.setItem(STORAGE_KEYS.USER_DATA, JSON.stringify(freshUser));
+            setUser(freshUser);
+            return freshUser;
+        } catch (err) {
+            console.error('Failed to refresh user:', err);
+            throw err;
         }
+    };
+
+    const login = async (credentials) => {
+        const data = await apiLogin(credentials);
+        setUser(data.user);
+        return data;
     };
 
     const logout = async () => {
@@ -41,27 +47,15 @@ export const AuthProvider = ({ children }) => {
             await apiLogout();
         } finally {
             setUser(null);
-            setIsAuth(false);
         }
     };
 
-    const isEmployee = () => {
-        return user?.role === USER_ROLES.EMPLOYEE;
-    };
+    const isEmployee = () => user?.role === USER_ROLES.EMPLOYEE;
+    const isSupervisor = () => user?.role === USER_ROLES.SUPERVISOR;
 
-    const isSupervisor = () => {
-        return user?.role === USER_ROLES.SUPERVISOR;
-    };
-
-    const value = {
-        user,
-        isAuth,
-        loading,
-        login,
-        logout,
-        isEmployee,
-        isSupervisor,
-    };
-
-    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+    return (
+        <AuthContext.Provider value={{ user, loading, login, logout, refreshUser, isEmployee, isSupervisor }}>
+            {children}
+        </AuthContext.Provider>
+    );
 };

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import axiosInstance from '../api/axios';
 import './Signup.css';
 
 const Signup = () => {
@@ -32,26 +33,16 @@ const Signup = () => {
         setIsLoading(true);
 
         try {
-            const response = await fetch('http://localhost:8000/api/user/register/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(formData),
+            await axiosInstance.post('user/register/', formData);
+            navigate('/login', {
+                state: { message: 'Registration successful! Please log in.' }
             });
-
-            const data = await response.json();
-
-            if (response.ok) {
-                navigate('/login', {
-                    state: { message: 'Registration successful! Please log in.' }
-                });
-            } else {
-                setError(data.email?.[0] || data.password?.[0] || 'Registration failed. Please try again.');
-            }
         } catch (err) {
-            console.error('Signup failed:', err);
-            setError('An error occurred. Please try again.');
+            const data = err.response?.data;
+            const msg = data
+                ? Object.values(data).flat().join(' ')
+                : 'Registration failed. Please try again.';
+            setError(msg);
         } finally {
             setIsLoading(false);
         }

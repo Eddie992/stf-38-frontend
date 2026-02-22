@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { UserPlus } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useTimeTrack } from '../context/TimeTrackContext';
 import { getMyRecords } from '../api/timetrack';
-import { CLOCK_STATES } from '../utils/constants';
+import { CLOCK_STATES, API_ENDPOINTS } from '../utils/constants';
+import axiosInstance from '../api/axios';
 import { formatHours, formatTime, getFirstDayOfMonth, getToday, calculateTotalHours } from '../utils/timeUtils';
 import Button from '../components/common/Button';
 import StatCard from '../components/Dashboard/StatCard';
@@ -12,6 +15,7 @@ import './Dashboard.css';
 const Dashboard = () => {
     const { user } = useAuth();
     const { clockStatus, loading, handleClockIn, handleStartBreak, handleEndBreak, handleClockOut } = useTimeTrack();
+    const [pendingCount, setPendingCount] = useState(0);
 
     // State for dashboard statistics
     const [stats, setStats] = useState({
@@ -26,6 +30,21 @@ const Dashboard = () => {
     useEffect(() => {
         fetchDashboardStats();
     }, [clockStatus]);
+
+    useEffect(() => {
+        if (user?.role === 'supervisor' || user?.role === 'admin') {
+            const fetchPending = async () => {
+                try {
+                    const response = await axiosInstance.get(API_ENDPOINTS.PENDING_SUBORDINATES);
+                    setPendingCount(response.data.length);
+                } catch (err) {
+                    console.error('Failed to fetch pending count:', err);
+                }
+            };
+            fetchPending();
+        }
+    }, [user?.role]);
+
 
     const fetchDashboardStats = async () => {
         setStatsLoading(true);
@@ -145,6 +164,18 @@ const Dashboard = () => {
                     )}
                 </div>
             </div>
+
+            {pendingCount > 0 && (
+                <div className="approval-alert">
+                    <div className="alert-content">
+                        <UserPlus size={20} className="alert-icon" />
+                        <span>You have <strong>{pendingCount}</strong> employee(s) waiting for your approval.</span>
+                    </div>
+                    <Link to="/team-management">
+                        <Button variant="black" size="sm">Review & Approve</Button>
+                    </Link>
+                </div>
+            )}
 
 
 

@@ -320,3 +320,25 @@
         justify-content: flex-start;
     }
 }
+
+/* Badge Styles */
+.nav-badge {
+    background-color: #3B82F6;
+    color: white;
+    font-size: 10px;
+    font-weight: 600;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+}
+
+.nav-badge.collapsed {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    border: 2px solid #0f172a;
+}

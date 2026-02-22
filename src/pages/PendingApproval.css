@@ -1,0 +1,115 @@
+/* ── Pending Approval Page ──────────────────────────────────────────────── */
+
+.pending-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: var(--bg-color, #F3F4F6);
+}
+
+.pending-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 48px 40px;
+    max-width: 520px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.08);
+}
+
+.pending-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    margin-bottom: 20px;
+}
+
+.pending-icon--info {
+    background: rgba(99, 102, 241, 0.1);
+    color: #6366F1;
+}
+
+.pending-icon--warning {
+    background: rgba(245, 158, 11, 0.1);
+    color: #F59E0B;
+}
+
+.pending-card h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #111;
+    margin-bottom: 10px;
+}
+
+.pending-subtitle {
+    color: #6B7280;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 24px;
+    max-width: 380px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* ── Feedback Box ─────────────────────────────────────────────────────────── */
+
+.pending-feedback-box {
+    background: #FFFBEB;
+    border: 1.5px solid #FCD34D;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    text-align: left;
+}
+
+.pending-feedback-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #92400E;
+    margin-bottom: 6px;
+}
+
+.pending-feedback-text {
+    font-size: 0.92rem;
+    color: #78350F;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+/* ── Hint / polling notice ───────────────────────────────────────────────── */
+
+.pending-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: #9CA3AF;
+    margin-bottom: 24px;
+}
+
+/* ── Logout link ─────────────────────────────────────────────────────────── */
+
+.pending-logout-link {
+    background: none;
+    border: none;
+    color: #9CA3AF;
+    font-size: 0.85rem;
+    cursor: pointer;
+    margin-top: 20px;
+    text-decoration: underline;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    transition: color 0.15s;
+}
+
+.pending-logout-link:hover {
+    color: #4B5563;
+}

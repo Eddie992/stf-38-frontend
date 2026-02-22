@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import './Login.css';
 
@@ -10,6 +10,8 @@ const Login = () => {
 
     const { login } = useAuth();
     const navigate = useNavigate();
+    const location = useLocation();
+    const successMessage = location.state?.message;
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -44,6 +46,7 @@ const Login = () => {
                     <h1>Welcome back</h1>
                     <p className="subtitle">Please enter your details to sign in.</p>
 
+                    {successMessage && <div className="success-message">{successMessage}</div>}
                     {error && <div className="error-message">{error}</div>}
 
                     <form onSubmit={handleSubmit}>

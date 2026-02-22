@@ -21,10 +21,10 @@ export const API_ENDPOINTS = {
     MY_RECORDS: 'timeseries/my-records/',
     ALL_RECORDS: 'timeseries/all-records/',
 
-    // Supervisor
-    PENDING_APPROVALS: 'timeseries/pending-approvals/',
-    APPROVE_RECORD: 'timeseries/approve/',
-    REJECT_RECORD: 'timeseries/reject/',
+    // User Management & Approvals
+    PENDING_SUBORDINATES: 'user/supervisors/pending/',
+    APPROVE_USER: 'user/approve-user/',
+    REJECT_USER: 'user/reject-user/',
 
     // Notes
     ADD_NOTE: 'timeseries/add-note/',
