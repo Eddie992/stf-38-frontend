@@ -4,18 +4,32 @@ import { UserPlus } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useTimeTrack } from '../context/TimeTrackContext';
 import { getMyRecords } from '../api/timetrack';
-import { CLOCK_STATES, API_ENDPOINTS } from '../utils/constants';
+import { getAssignedToMe, getAssignedByMe, getMyTasks } from '../api/tasks';
+import { CLOCK_STATES, API_ENDPOINTS, TASK_STATUS } from '../utils/constants';
 import axiosInstance from '../api/axios';
 import { formatHours, formatTime, getFirstDayOfMonth, getToday, calculateTotalHours } from '../utils/timeUtils';
 import Button from '../components/common/Button';
+import Badge from '../components/common/Badge';
 import StatCard from '../components/Dashboard/StatCard';
 import TaskSection from '../components/Dashboard/TaskSection';
+import RecentCommunications from '../components/Dashboard/RecentCommunications';
+import TaskDetailModal from '../components/Tasks/TaskDetailModal';
 import './Dashboard.css';
 
+const STATUS_BADGE = {
+    [TASK_STATUS.IN_PROGRESS]: { variant: 'blue', label: 'In Progress' },
+    [TASK_STATUS.DONE]: { variant: 'green', label: 'Done' },
+    [TASK_STATUS.BLOCKED]: { variant: 'red', label: 'Blocked' },
+    [TASK_STATUS.PAUSED]: { variant: 'yellow', label: 'Paused' },
+};
+
 const Dashboard = () => {
-    const { user } = useAuth();
+    const { user, isSupervisor } = useAuth();
     const { clockStatus, loading, handleClockIn, handleStartBreak, handleEndBreak, handleClockOut } = useTimeTrack();
     const [pendingCount, setPendingCount] = useState(0);
+    const [supervisorTasks, setSupervisorTasks] = useState([]);
+    const [myTasks, setMyTasks] = useState([]);
+    const [selectedTask, setSelectedTask] = useState(null);
 
     // State for dashboard statistics
     const [stats, setStats] = useState({
@@ -30,6 +44,32 @@ const Dashboard = () => {
     useEffect(() => {
         fetchDashboardStats();
     }, [clockStatus]);
+
+    // Fetch task preview on mount
+    useEffect(() => {
+        const fetchTasks = async () => {
+            try {
+                if (isSupervisor()) {
+                    const [assigned, personal] = await Promise.all([
+                        getAssignedByMe(),
+                        getMyTasks(),
+                    ]);
+                    setSupervisorTasks(assigned.slice(0, 4));
+                    setMyTasks(personal.slice(0, 4));
+                } else {
+                    const [assigned, personal] = await Promise.all([
+                        getAssignedToMe(),
+                        getMyTasks(),
+                    ]);
+                    setSupervisorTasks(assigned.slice(0, 4));
+                    setMyTasks(personal.slice(0, 4));
+                }
+            } catch (err) {
+                // Silently fail — tasks are not critical for dashboard
+            }
+        };
+        fetchTasks();
+    }, []);
 
     useEffect(() => {
         if (user?.role === 'supervisor' || user?.role === 'admin') {
@@ -200,13 +240,65 @@ const Dashboard = () => {
 
 
             <div className="tasks-container">
-                <TaskSection title="Supervisor Pushed Tasks" emptyMessage="No tasks assigned yet.">
-                    {/* Mock Task Items could be mapped here later */}
+                <TaskSection
+                    title={isSupervisor() ? 'Assigned to Team' : 'Tasks from Supervisor'}
+                    emptyMessage="No tasks assigned yet."
+                >
+                    {supervisorTasks.map(task => {
+                        const badge = STATUS_BADGE[task.status] || { variant: 'gray', label: task.status };
+                        return (
+                            <div
+                                key={task.id}
+                                className="dashboard-task-item"
+                                onClick={() => setSelectedTask(task)}
+                                role="button"
+                            >
+                                <span className="dashboard-task-title">{task.title}</span>
+                                <div className="dashboard-task-right">
+                                    <Badge variant={badge.variant}>{badge.label}</Badge>
+                                    <span className="dashboard-task-cta">View</span>
+                                </div>
+                            </div>
+                        );
+                    })}
                 </TaskSection>
 
                 <TaskSection title="My Tasks" emptyMessage="Your daily todo list is empty.">
-                    {/* Mock Todo Items */}
+                    {myTasks.map(task => {
+                        const badge = STATUS_BADGE[task.status] || { variant: 'gray', label: task.status };
+                        return (
+                            <div
+                                key={task.id}
+                                className="dashboard-task-item"
+                                onClick={() => setSelectedTask(task)}
+                                role="button"
+                            >
+                                <span className="dashboard-task-title">{task.title}</span>
+                                <div className="dashboard-task-right">
+                                    <Badge variant={badge.variant}>{badge.label}</Badge>
+                                    <span className="dashboard-task-cta">View</span>
+                                </div>
+                            </div>
+                        );
+                    })}
                 </TaskSection>
+            </div>
+
+            {selectedTask && (
+                <TaskDetailModal
+                    task={selectedTask}
+                    onClose={() => setSelectedTask(null)}
+                    onStatusChanged={(taskId, newStatus) => {
+                        const update = tasks => tasks.map(t => t.id === taskId ? { ...t, status: newStatus } : t);
+                        setSupervisorTasks(update);
+                        setMyTasks(update);
+                        setSelectedTask(prev => prev?.id === taskId ? { ...prev, status: newStatus } : prev);
+                    }}
+                />
+            )}
+
+            <div className="dashboard-comms-row">
+                <RecentCommunications />
             </div>
         </div>
     );

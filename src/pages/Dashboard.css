@@ -88,6 +88,145 @@
     gap: 24px;
 }
 
+/* Dashboard task preview items */
+.dashboard-task-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--border-color);
+    gap: 12px;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    transition: background 0.12s;
+}
+
+.dashboard-task-item:last-child {
+    border-bottom: none;
+}
+
+.dashboard-task-item:hover {
+    background: #f9fafb;
+}
+
+.dashboard-task-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-dark);
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dashboard-task-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.dashboard-task-cta {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--primary-blue);
+    white-space: nowrap;
+}
+
+/* Recent communications row */
+.dashboard-comms-row {
+    margin-top: 24px;
+}
+
+.recent-comms-card .view-all-link {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--primary-blue);
+    text-decoration: none;
+}
+
+.recent-comms-card .view-all-link:hover {
+    text-decoration: underline;
+}
+
+.recent-comms-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.recent-comm-item {
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: #f9fafb;
+}
+
+.recent-comm-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+    gap: 8px;
+}
+
+.recent-comm-author {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.recent-comm-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.recent-comm-date {
+    font-size: 12px;
+    color: var(--text-light);
+}
+
+.recent-comm-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin: 2px 0 4px;
+}
+
+.recent-comm-body {
+    font-size: 13px;
+    color: var(--text-medium);
+    margin: 0;
+    line-height: 1.4;
+}
+
+/* Approval alert (existing page uses this but CSS was missing) */
+.approval-alert {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fffbeb;
+    border: 1px solid #f59e0b;
+    border-radius: var(--radius-md);
+    padding: 14px 20px;
+    margin-bottom: 24px;
+    gap: 16px;
+}
+
+.alert-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: #92400e;
+}
+
+.alert-icon {
+    color: #f59e0b;
+    flex-shrink: 0;
+}
+
 /* --- Tablet Styles --- */
 @media (max-width: 1024px) {
     .summary-grid {

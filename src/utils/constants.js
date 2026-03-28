@@ -28,6 +28,17 @@ export const API_ENDPOINTS = {
 
     // Notes
     ADD_NOTE: 'timeseries/add-note/',
+
+    // Tasks
+    TASKS: 'tasks/',
+    MY_TASKS: 'tasks/my_tasks/',
+    ASSIGNED_TO_ME: 'tasks/assigned_to_me/',
+    ASSIGNED_BY_ME: 'tasks/assigned_by_me/',
+
+    // Information
+    COMMUNICATIONS: 'information/communications/',
+    EMPLOYEES_DIRECTORY: 'information/directory/employees/',
+    EXTENSIONS: 'information/directory/extensions/',
 };
 
 // User Roles
@@ -49,6 +60,14 @@ export const CLOCK_STATES = {
     ON_BREAK: 'ON_BREAK',
     BREAK_ENDED: 'BREAK_ENDED',
     CLOCKED_OUT: 'CLOCKED_OUT',
+};
+
+// Task Status
+export const TASK_STATUS = {
+    IN_PROGRESS: 'in_progress',
+    DONE: 'done',
+    BLOCKED: 'blocked',
+    PAUSED: 'paused',
 };
 
 // Local Storage Keys

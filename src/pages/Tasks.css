@@ -105,6 +105,56 @@
     padding: 10px 20px;
 }
 
+/* Task meta (assignee, description) */
+.task-meta {
+    font-size: 13px;
+    color: var(--text-medium);
+    margin: 4px 0;
+}
+
+.task-description {
+    font-size: 13px;
+    color: var(--text-medium);
+    margin: 4px 0 8px;
+    line-height: 1.4;
+}
+
+/* Status select inside task item */
+.task-actions {
+    margin-top: 10px;
+}
+
+.status-select {
+    padding: 6px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: 12px;
+    background: var(--white);
+    cursor: pointer;
+}
+
+.status-select:focus {
+    outline: none;
+    border-color: #111;
+}
+
+/* Hover effect on task items (now clickable) */
+.task-item {
+    transition: box-shadow 0.15s, border-color 0.15s;
+}
+
+.task-item:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border-color: #d1d5db;
+}
+
+.task-view-hint {
+    font-size: 11px;
+    color: var(--text-light);
+    margin: 8px 0 0;
+    font-style: italic;
+}
+
 /* --- Mobile Styles --- */
 @media (max-width: 768px) {
     .tasks-layout {
