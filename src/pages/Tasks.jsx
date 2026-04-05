@@ -9,19 +9,20 @@ const Tasks = () => {
 
     return (
         <div className="tasks-page">
-            {isSupervisor() ? (
-                <>
-                    <h1>Task Management</h1>
-                    <p className="subtitle">Assign tasks to your team and track your own work.</p>
-                    <SupervisorTasksView />
-                </>
-            ) : (
-                <>
-                    <h1>My Tasks</h1>
-                    <p className="subtitle">View tasks assigned by your supervisor and manage your personal to-do list.</p>
-                    <EmployeeTasksView />
-                </>
-            )}
+            <div className="tasks-page-header">
+                {isSupervisor() ? (
+                    <>
+                        <h1>Task Management</h1>
+                        <p>Assign tasks to your team and track your own work.</p>
+                    </>
+                ) : (
+                    <>
+                        <h1>My Tasks</h1>
+                        <p>View tasks assigned by your supervisor and manage your personal to-do list.</p>
+                    </>
+                )}
+            </div>
+            {isSupervisor() ? <SupervisorTasksView /> : <EmployeeTasksView />}
         </div>
     );
 };

@@ -1,40 +1,52 @@
+/* ============================================================
+   COMMON BADGE COMPONENT
+   ============================================================ */
 .common-badge {
     display: inline-flex;
     align-items: center;
-    padding: 4px 10px;
-    font-size: 11px;
-    font-weight: 600;
+    padding: 0.2rem 0.5rem;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.67rem;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.025em;
+    letter-spacing: 0.04em;
     white-space: nowrap;
+    border-radius: var(--radius-sm);
 }
 
 .badge-pill {
     border-radius: 100px;
 }
 
-/* Color Variants */
+/* Color Variants — translucent tokens for dark mode friendliness */
 .badge-blue {
-    background-color: #DBEAFE;
-    color: #2563EB;
+    background-color: rgba(96, 165, 250, 0.15);
+    color: #60a5fa;
 }
 
 .badge-green {
-    background-color: #D1FAE5;
-    color: #059669;
+    background-color: rgba(74, 222, 128, 0.15);
+    color: #4ade80;
 }
 
 .badge-red {
-    background-color: #FEE2E2;
-    color: #DC2626;
+    background-color: rgba(248, 113, 113, 0.15);
+    color: #f87171;
 }
 
 .badge-yellow {
-    background-color: #FEF3C7;
-    color: #D97706;
+    background-color: rgba(251, 191, 36, 0.15);
+    color: #fbbf24;
 }
 
 .badge-gray {
-    background-color: #F3F4F6;
-    color: #4B5563;
+    background-color: rgba(173, 170, 170, 0.12);
+    color: #adaaaa;
 }
+
+/* Light mode adjustments */
+[data-theme="light"] .badge-blue   { background-color: #dbeafe; color: #2563eb; }
+[data-theme="light"] .badge-green  { background-color: #d1fae5; color: #059669; }
+[data-theme="light"] .badge-red    { background-color: #fee2e2; color: #dc2626; }
+[data-theme="light"] .badge-yellow { background-color: #fef3c7; color: #d97706; }
+[data-theme="light"] .badge-gray   { background-color: #f3f4f6; color: #4b5563; }

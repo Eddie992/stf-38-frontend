@@ -3,10 +3,7 @@ import axiosInstance from '../api/axios';
 import { Users, Eye, X, CheckCircle, AlertTriangle } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 import { API_ENDPOINTS } from '../utils/constants';
-import './History.css';
 import './TeamManagement.css';
-
-// ─── Field display helper ────────────────────────────────────────────────────
 
 const Field = ({ label, value }) => (
     <div className="tm-field">
@@ -15,15 +12,11 @@ const Field = ({ label, value }) => (
     </div>
 );
 
-// ─── Employee Review Panel ───────────────────────────────────────────────────
-// States: 'viewing' | 'requesting'
-
 const ReviewPanel = ({ employee, onClose, onApprove, onReject }) => {
-    const [mode, setMode] = useState('viewing');   // 'viewing' | 'requesting'
+    const [mode, setMode] = useState('viewing');
     const [feedback, setFeedback] = useState('');
     const [actionLoading, setActionLoading] = useState(false);
 
-    // Reset mode and feedback when employee changes or panel closes
     useEffect(() => {
         if (!employee) {
             setMode('viewing');
@@ -49,20 +42,18 @@ const ReviewPanel = ({ employee, onClose, onApprove, onReject }) => {
     };
 
     return (
-        <div className="tm-modal-backdrop" onClick={onClose}>
-            <div className="tm-modal" onClick={e => e.stopPropagation()}>
-
-                {/* Header */}
-                <div className="tm-modal-header">
+        <>
+            <div className="tm-panel-backdrop" onClick={onClose} />
+            <div className={`tm-panel open`} onClick={e => e.stopPropagation()}>
+                <div className="tm-panel-header">
                     <div>
                         <h2>{employee.first_name} {employee.last_name}</h2>
-                        <p className="tm-modal-sub">{employee.email}</p>
+                        <p className="tm-panel-sub">{employee.email}</p>
                     </div>
-                    <button className="tm-modal-close" onClick={onClose}><X size={20} /></button>
+                    <button className="tm-panel-close" onClick={onClose}><X size={18} /></button>
                 </div>
 
-                {/* Employee details */}
-                <div className="tm-modal-body">
+                <div className="tm-panel-body">
                     <div className="tm-fields-grid">
                         <Field label="Phone" value={employee.phone} />
                         <Field label="Date of Birth" value={employee.date_of_birth} />
@@ -74,7 +65,6 @@ const ReviewPanel = ({ employee, onClose, onApprove, onReject }) => {
                         <Field label="Role" value={employee.role} />
                     </div>
 
-                    {/* Request changes textarea — shown only in 'requesting' mode */}
                     {mode === 'requesting' && (
                         <div className="tm-feedback-section">
                             <label className="tm-feedback-label">
@@ -92,15 +82,14 @@ const ReviewPanel = ({ employee, onClose, onApprove, onReject }) => {
                     )}
                 </div>
 
-                {/* Footer actions */}
-                <div className="tm-modal-footer">
+                <div className="tm-panel-footer">
                     {mode === 'viewing' ? (
                         <>
                             <button
                                 className="tm-btn tm-btn-reject"
                                 onClick={() => setMode('requesting')}
                             >
-                                <AlertTriangle size={15} />
+                                <AlertTriangle size={14} />
                                 Request Changes
                             </button>
                             <button
@@ -108,7 +97,7 @@ const ReviewPanel = ({ employee, onClose, onApprove, onReject }) => {
                                 onClick={handleApprove}
                                 disabled={actionLoading}
                             >
-                                <CheckCircle size={15} />
+                                <CheckCircle size={14} />
                                 {actionLoading ? 'Approving...' : 'Approve'}
                             </button>
                         </>
@@ -130,18 +119,15 @@ const ReviewPanel = ({ employee, onClose, onApprove, onReject }) => {
                         </>
                     )}
                 </div>
-
             </div>
-        </div>
+        </>
     );
 };
-
-// ─── Main Component ──────────────────────────────────────────────────────────
 
 const TeamManagement = () => {
     const [pendingUsers, setPendingUsers] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [selected, setSelected] = useState(null);   // employee being reviewed
+    const [selected, setSelected] = useState(null);
     const { showToast } = useToast();
 
     const fetchPendingUsers = useCallback(async () => {
@@ -178,16 +164,15 @@ const TeamManagement = () => {
     };
 
     return (
-        <div className="history-page">
-            <div className="history-header">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <Users size={28} />
-                    <h1>Team Management</h1>
-                </div>
+        <div className="team-management-page">
+            <div className="team-management-page-header">
+                <h1>Team Management</h1>
+                <p>Review and approve pending employee applications.</p>
             </div>
 
             <div className="tm-card">
                 <h2 className="tm-section-title">
+                    <Users size={16} />
                     Pending Approvals
                     {pendingUsers.length > 0 && (
                         <span className="tm-count-badge">{pendingUsers.length}</span>
@@ -197,7 +182,7 @@ const TeamManagement = () => {
                 {loading ? (
                     <div className="tm-empty-state">Loading...</div>
                 ) : pendingUsers.length === 0 ? (
-                    <div className="tm-empty-state">No users currently awaiting approval 🎉</div>
+                    <div className="tm-empty-state">No users currently awaiting approval.</div>
                 ) : (
                     <div className="tm-table-wrapper">
                         <table className="tm-table">
@@ -222,7 +207,7 @@ const TeamManagement = () => {
                                                 className="tm-btn-view"
                                                 onClick={() => setSelected(emp)}
                                             >
-                                                <Eye size={14} />
+                                                <Eye size={13} />
                                                 View
                                             </button>
                                         </td>
@@ -234,12 +219,14 @@ const TeamManagement = () => {
                 )}
             </div>
 
-            <ReviewPanel
-                employee={selected}
-                onClose={() => setSelected(null)}
-                onApprove={handleApprove}
-                onReject={handleReject}
-            />
+            {selected && (
+                <ReviewPanel
+                    employee={selected}
+                    onClose={() => setSelected(null)}
+                    onApprove={handleApprove}
+                    onReject={handleReject}
+                />
+            )}
         </div>
     );
 };

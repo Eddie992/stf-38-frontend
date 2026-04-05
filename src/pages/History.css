@@ -1,65 +1,100 @@
+/* ============================================================
+   HISTORY PAGE
+   ============================================================ */
+.history-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
 .history-header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    margin-bottom: 24px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
 }
 
-.history-header h1 {
-    font-size: 32px;
+.history-header-text h1 {
+    font-size: 2rem;
     font-weight: 800;
+    color: var(--on-surface);
     margin: 0;
 }
 
-/* Filter Section */
+.history-header-text p {
+    color: var(--on-surface-muted);
+    font-size: 0.85rem;
+    margin: 0.25rem 0 0;
+}
+
+/* ============================================================
+   FILTER CARD
+   ============================================================ */
 .filter-card {
+    background-color: var(--surface);
+    border-radius: var(--radius-xl);
+    padding: 1.5rem;
     display: flex;
     align-items: flex-end;
-    /* Aligns buttons with inputs */
-    gap: 16px;
-    margin-bottom: 24px;
+    gap: 1rem;
     flex-wrap: wrap;
 }
 
 .filter-group {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 0.4rem;
 }
 
 .filter-group label {
-    font-size: 14px;
+    font-size: 0.7rem;
     font-weight: 600;
-    color: var(--text-dark);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--on-surface-muted);
 }
 
+.filter-group input[type="date"],
 .filter-group input {
-    padding: 10px 16px;
-    border: 1px solid var(--border-color);
+    background-color: var(--surface-lowest);
+    border: 1px solid var(--outline-subtle);
     border-radius: var(--radius-md);
-    font-family: inherit;
-    color: var(--text-medium);
-    min-width: 200px;
+    color: var(--on-surface);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    padding: 0.55rem 0.875rem;
+    outline: none;
+    transition: border-color 0.2s;
+    min-width: 160px;
 }
 
-/* Button overrides for this page */
-.btn-primary {
-    background-color: var(--primary-blue);
-    color: white;
+.filter-group input:focus {
+    border-color: rgba(96,165,250,0.5);
 }
 
-.btn-ghost {
-    background-color: transparent;
-    color: var(--text-dark);
-    border: 1px solid var(--border-color);
+.filter-group input::-webkit-calendar-picker-indicator {
+    filter: invert(0.5);
+    cursor: pointer;
 }
 
-/* Data Table */
+[data-theme="light"] .filter-group input::-webkit-calendar-picker-indicator {
+    filter: none;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-end;
+}
+
+/* ============================================================
+   TABLE CARD
+   ============================================================ */
 .table-card {
-    padding: 0;
-    /* Remove default padding for full-width table */
+    background-color: var(--surface);
+    border-radius: var(--radius-xl);
     overflow: hidden;
-    /* Rounds the corners of the table */
 }
 
 .history-table {
@@ -68,57 +103,151 @@
     text-align: left;
 }
 
+.history-table thead tr {
+    background-color: var(--surface-low);
+}
+
 .history-table th {
-    background-color: #F9FAFB;
-    /* Light gray header */
-    padding: 16px 24px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-medium);
+    padding: 0.875rem 1.75rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    border-bottom: 1px solid var(--border-color);
+    color: var(--on-surface-muted);
+    white-space: nowrap;
 }
 
 .history-table td {
-    padding: 16px 24px;
-    font-size: 14px;
-    color: var(--text-dark);
-    border-bottom: 1px solid var(--border-color);
+    padding: 1.1rem 1.75rem;
+    font-size: 0.875rem;
+    color: var(--on-surface);
+    font-weight: 500;
 }
 
-.history-table tr:last-child td {
+.history-table tbody tr {
+    border-bottom: 1px solid var(--outline-subtle);
+    transition: background-color 0.15s;
+}
+
+.history-table tbody tr:last-child {
     border-bottom: none;
 }
 
-/* Footer Row */
+.history-table tbody tr:hover {
+    background-color: var(--surface-high);
+}
+
+/* Day column */
+.history-table .day-name {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 700;
+    color: var(--on-surface);
+}
+
+.history-table .day-sub {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--on-surface-muted);
+    font-weight: 400;
+    margin-top: 0.1rem;
+}
+
+/* Hours column */
+.history-table .hours-value {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+/* Footer / total row */
 .history-table tfoot td {
-    background-color: #F3F4F6;
-    font-weight: 600;
+    background-color: var(--surface-low);
+    border-top: 1px solid var(--outline-subtle);
+    font-family: 'Manrope', sans-serif;
+    font-weight: 700;
+    color: var(--on-surface);
+    padding-top: 1rem;
+    padding-bottom: 1rem;
 }
 
-/* Specific column colors from screenshot */
-.history-table td:nth-child(2),
-.history-table td:nth-child(3) {
-    color: var(--primary-blue);
-    /* Blue time text */
+.history-table tfoot td:last-child {
+    font-size: 1.1rem;
+    font-weight: 800;
 }
 
-.history-table td:last-child {
-    color: var(--text-medium);
+/* Pagination */
+.history-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.75rem;
+    border-top: 1px solid var(--outline-subtle);
+    background-color: var(--surface);
 }
 
-/* --- Mobile Styles --- */
+.pagination-info {
+    font-size: 0.78rem;
+    color: var(--on-surface-muted);
+}
+
+.pagination-info strong {
+    color: var(--on-surface);
+}
+
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.page-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: none;
+    color: var(--on-surface-muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.page-btn:hover {
+    background-color: var(--surface-high);
+    color: var(--on-surface);
+}
+
+.page-btn.active {
+    background: linear-gradient(135deg, var(--primary), var(--primary-container));
+    color: var(--on-primary);
+    font-weight: 700;
+}
+
+.page-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
 @media (max-width: 768px) {
-    .history-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 16px;
+    .history-header-text h1 {
+        font-size: 1.5rem;
     }
 
     .filter-card {
         flex-direction: column;
         align-items: stretch;
+    }
+
+    .filter-group {
+        width: 100%;
     }
 
     .filter-group input {
@@ -127,21 +256,16 @@
     }
 
     .filter-actions {
-        width: 100%;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
+        justify-content: flex-end;
     }
 
-    /* Horizontal Scroll for Table */
     .table-card {
         overflow-x: auto;
     }
 
     .history-table th,
     .history-table td {
-        padding: 12px 16px;
-        /* Smaller padding */
+        padding: 0.75rem 1rem;
         white-space: nowrap;
-        /* Prevent wrapping */
     }
 }

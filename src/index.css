@@ -1,61 +1,175 @@
-@import url('https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&family=Dancing+Script:wght@700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
 
-:root {
-  --primary-blue: #2908a0d8;
-  --primary-bg: #CBD5E1;
-  --success-green: #22C55E;
-  --warning-yellow: #EAB308;
-  --danger-red: #EF4444;
-  --text-dark: #111827;
-  --text-medium: #4B5563;
-  --text-light: #9CA3AF;
-  --white: #FFFFFF;
-  --border-color: #E5E7EB;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --sidebar-width: 280px;
-  --sidebar-collapsed-width: 70px;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-  /* Sidebar Palette */
-  --sidebar-bg: #576A8F;
-  --sidebar-active-bg: #B7BDF7;
-  --sidebar-text: #FFF8DE;
-  --sidebar-accent: #FF7444;
+/* ============================================================
+   DESIGN TOKENS — Dark Mode (default)
+   ============================================================ */
+:root,
+[data-theme="dark"] {
+  /* Backgrounds */
+  --bg:                    #0e0e0e;
+  --surface-lowest:        #000000;
+  --surface-low:           #131313;
+  --surface:               #1a1a1a;
+  --surface-high:          #20201f;
+  --surface-highest:       #262626;
+  --surface-bright:        #2c2c2c;
+
+  /* Primary accent */
+  --primary:               #60a5fa;
+  --primary-container:     #3b82f6;
+  --primary-dim:           #1d4ed8;
+  --on-primary:            #ffffff;
+
+  /* Text */
+  --on-surface:            #ffffff;
+  --on-surface-muted:      #adaaaa;
+
+  /* Borders */
+  --outline:               #484847;
+  --outline-subtle:        rgba(72, 72, 71, 0.15);
+
+  /* Sidebar */
+  --sidebar-bg:            #131313;
+  --sidebar-width:         240px;
+  --sidebar-collapsed-width: 68px;
+
+  /* Misc */
+  --radius-sm:             0.5rem;
+  --radius-md:             0.75rem;
+  --radius-lg:             1rem;
+  --radius-xl:             1.5rem;
+
+  /* Semantic */
+  --success:               #4ade80;
+  --warning:               #fbbf24;
+  --danger:                #f87171;
+  --info:                  #60a5fa;
+}
+
+/* ============================================================
+   DESIGN TOKENS — Light Mode
+   ============================================================ */
+[data-theme="light"] {
+  --bg:                    #f0f0ef;
+  --surface-lowest:        #e4e4e4;
+  --surface-low:           #e8e8e8;
+  --surface:               #ffffff;
+  --surface-high:          #f5f5f5;
+  --surface-highest:       #ececec;
+  --surface-bright:        #ffffff;
+
+  --primary:               #2563eb;
+  --primary-container:     #1d4ed8;
+  --primary-dim:           #1e40af;
+  --on-primary:            #ffffff;
+
+  --on-surface:            #111111;
+  --on-surface-muted:      #555555;
+
+  --outline:               #d1d1d0;
+  --outline-subtle:        rgba(0,0,0,0.08);
+
+  --sidebar-bg:            #1a1a1a;
+  --sidebar-width:         240px;
+  --sidebar-collapsed-width: 68px;
+
+  --success:               #16a34a;
+  --warning:               #d97706;
+  --danger:                #dc2626;
+  --info:                  #2563eb;
+}
+
+/* ============================================================
+   BASE RESET
+   ============================================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  margin: 0;
-  font-family: "Ubuntu", sans-serif;
-  background-color: var(--primary-bg);
-  color: var(--text-dark);
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg);
+  color: var(--on-surface);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   letter-spacing: -0.01em;
+  line-height: 1.5;
+  min-height: 100vh;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
-* {
-  box-sizing: border-box;
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Manrope', sans-serif;
+  font-weight: 700;
+  color: var(--on-surface);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
-.card {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(8px);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  border: 1px solid var(--border-color);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+/* ============================================================
+   SHARED UTILITIES
+   ============================================================ */
+.surface-card {
+  background-color: var(--surface);
+  border-radius: var(--radius-xl);
+  padding: 1.5rem;
 }
 
-.btn {
-  padding: 12px 24px;
-  border-radius: var(--radius-md);
-  border: none;
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity 0.2s;
-  color: white;
-  font-size: 14px;
+.surface-card-low {
+  background-color: var(--surface-low);
+  border-radius: var(--radius-xl);
+  padding: 1.5rem;
 }
 
-.btn:hover {
-  opacity: 0.9;
+.text-muted {
+  color: var(--on-surface-muted);
+}
+
+/* Legacy aliases — kept for compatibility */
+.text-light {
+  color: var(--on-surface-muted);
+}
+
+.text-medium {
+  color: var(--on-surface-muted);
+}
+
+.text-primary {
+  color: var(--primary);
+}
+
+.subtitle {
+  color: var(--on-surface-muted);
+  font-size: 0.875rem;
+  margin-bottom: 1.5rem;
+}
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--surface-low);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--outline);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--on-surface-muted);
 }

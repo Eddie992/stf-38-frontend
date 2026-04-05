@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Activity, ChevronLeft, ChevronRight } from 'lucide-react';
+import { BarChart2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { NAV_ITEMS } from '../../config/navigation';
 import SidebarItem from './SidebarItem';
-import UserProfile from './UserProfile';
 import axiosInstance from '../../api/axios';
 import { API_ENDPOINTS } from '../../utils/constants';
 import './Sidebar.css';
@@ -11,7 +10,7 @@ import './Sidebar.css';
 const MOBILE_BREAKPOINT = 768;
 
 const Sidebar = ({ isOpen, onClose, onToggle }) => {
-    const { user, logout } = useAuth();
+    const { user } = useAuth();
     const [pendingCount, setPendingCount] = useState(0);
 
     useEffect(() => {
@@ -34,19 +33,18 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
         }
     };
 
-    const getInitials = (firstName, lastName) => {
-        const first = firstName?.charAt(0).toUpperCase() || '';
-        const last = lastName?.charAt(0).toUpperCase() || '';
-        return `${first}${last}` || 'U';
-    };
-
     return (
         <aside className={`sidebar ${isOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
             <div className="sidebar-header">
                 <div className="logo-icon">
-                    <Activity size={20} strokeWidth={2.5} />
+                    <BarChart2 size={16} strokeWidth={2.5} />
                 </div>
-                {isOpen && <h1 className="logo-text">STF-38</h1>}
+                {isOpen && (
+                    <div className="logo-wordmark">
+                        <span className="logo-name">PRODUCTIVITY</span>
+                        <span className="logo-sub">Enterprise Hub</span>
+                    </div>
+                )}
             </div>
 
             <nav className="sidebar-nav">
@@ -62,16 +60,6 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
                     ))}
                 </ul>
             </nav>
-
-            <div className="sidebar-footer">
-                <UserProfile
-                    name={user ? `${user.first_name} ${user.last_name}` : 'Guest User'}
-                    role={user?.position || 'Employee'}
-                    avatarInitials={user ? getInitials(user.first_name, user.last_name) : 'GU'}
-                    isCollapsed={!isOpen}
-                    onLogout={logout}
-                />
-            </div>
 
             <div className="sidebar-toggle-container">
                 <button

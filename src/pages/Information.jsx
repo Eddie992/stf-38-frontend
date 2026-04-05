@@ -7,8 +7,10 @@ import './Information.css';
 const Information = () => {
     return (
         <div className="information-page">
-            <h1>Information</h1>
-            <p className="subtitle">Company communications, employee directory, and department extensions.</p>
+            <div className="information-page-header">
+                <h1>Information</h1>
+                <p>Company communications, employee directory, and department extensions.</p>
+            </div>
 
             <div className="information-layout">
                 <div className="information-main">

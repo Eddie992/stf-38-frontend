@@ -3,6 +3,7 @@ import { AuthProvider } from './context/AuthContext';
 import { useAuth } from './hooks/useAuth';
 import { ToastProvider } from './context/ToastContext';
 import { TimeTrackProvider } from './context/TimeTrackContext';
+import { ThemeProvider } from './context/ThemeContext';
 import MainLayout from './layouts/MainLayout';
 import './App.css';
 import Dashboard from './pages/Dashboard';
@@ -70,6 +71,7 @@ const OnboardingRoute = ({ children }) => {
 
 function App() {
   return (
+    <ThemeProvider>
     <AuthProvider>
       <ToastProvider>
         <TimeTrackProvider>
@@ -110,6 +112,7 @@ function App() {
         </TimeTrackProvider>
       </ToastProvider>
     </AuthProvider>
+    </ThemeProvider>
   );
 }
 export default App;

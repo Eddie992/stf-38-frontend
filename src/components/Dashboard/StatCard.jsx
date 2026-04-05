@@ -1,13 +1,12 @@
 import React from 'react';
-import Card from '../common/Card';
 
 const StatCard = ({ label, value, subtext }) => {
     return (
-        <Card className="stat-card">
-            <span className="stat-label">{label}</span>
-            <span className="stat-value">{value}</span>
-            {subtext && <span className="stat-subtext">{subtext}</span>}
-        </Card>
+        <div className="stat-card">
+            <p className="stat-label">{label}</p>
+            <p className="stat-value">{value}</p>
+            {subtext && <p className="stat-subtext">{subtext}</p>}
+        </div>
     );
 };
 
