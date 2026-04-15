@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Read(//d/coding/eminari/stf-38/backend-django//**)"
+      "Read(//d/coding/eminari/stf-38/backend-django//**)",
+      "Bash(ls /d/coding/eminari/stf-38/frontend-react/.env*)"
     ]
   }
 }

@@ -52,7 +52,7 @@ const PostCommunicationModal = ({ onClose, onSaved, existing = null }) => {
             <div className="modal-box" onClick={e => e.stopPropagation()}>
                 <div className="modal-header">
                     <h2>{isEdit ? 'Edit Communication' : 'New Communication'}</h2>
-                    <button className="modal-close" onClick={onClose}>✕</button>
+                    <button className="modal-close" onClick={onClose} aria-label="Close">✕</button>
                 </div>
                 <form onSubmit={handleSubmit} className="modal-form">
                     <div className="form-group">

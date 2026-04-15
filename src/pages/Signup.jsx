@@ -1,7 +1,9 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { BarChart2 } from 'lucide-react';
 import axiosInstance from '../api/axios';
+import { API_ENDPOINTS } from '../utils/constants';
+import { useMouseGlow } from '../hooks/useMouseGlow';
 import './Signup.css';
 
 const Signup = () => {
@@ -16,50 +18,8 @@ const Signup = () => {
     const [isLoading, setIsLoading] = useState(false);
     const navigate = useNavigate();
 
-    // Mouse-tracking glow
     const panelRef = useRef(null);
-    const mouseTarget = useRef({ x: 0, y: 0 });
-    const mouseCurrent = useRef({ x: 0, y: 0 });
-    const rafId = useRef(null);
-
-    useEffect(() => {
-        const panel = panelRef.current;
-        if (!panel) return;
-
-        const onMouseMove = (e) => {
-            const rect = panel.getBoundingClientRect();
-            mouseTarget.current = {
-                x: e.clientX - rect.left,
-                y: e.clientY - rect.top,
-            };
-        };
-
-        const lerp = (a, b, t) => a + (b - a) * t;
-
-        const tick = () => {
-            const cur = mouseCurrent.current;
-            const tgt = mouseTarget.current;
-            cur.x = lerp(cur.x, tgt.x, 0.07);
-            cur.y = lerp(cur.y, tgt.y, 0.07);
-
-            panel.style.background = `
-                radial-gradient(160px circle at ${cur.x}px ${cur.y}px,
-                    rgba(96,165,250,0.18) 0%, transparent 100%),
-                radial-gradient(500px circle at ${cur.x}px ${cur.y}px,
-                    rgba(59,130,246,0.07) 0%, transparent 100%),
-                #0a0a0a
-            `;
-            rafId.current = requestAnimationFrame(tick);
-        };
-
-        panel.addEventListener('mousemove', onMouseMove);
-        rafId.current = requestAnimationFrame(tick);
-
-        return () => {
-            panel.removeEventListener('mousemove', onMouseMove);
-            cancelAnimationFrame(rafId.current);
-        };
-    }, []);
+    useMouseGlow(panelRef);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -75,7 +35,7 @@ const Signup = () => {
         }
         setIsLoading(true);
         try {
-            await axiosInstance.post('user/register/', formData);
+            await axiosInstance.post(API_ENDPOINTS.REGISTER, formData);
             navigate('/login', { state: { message: 'Registration successful! Please log in.' } });
         } catch (err) {
             const data = err.response?.data;

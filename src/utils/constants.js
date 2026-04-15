@@ -1,5 +1,5 @@
 // API Configuration
-export const API_BASE_URL = 'http://localhost:8000/api/';
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/';
 
 // MOCK MODE - Set to false to use real API
 export const USE_MOCK_API = false;
@@ -25,6 +25,14 @@ export const API_ENDPOINTS = {
     PENDING_SUBORDINATES: 'user/supervisors/pending/',
     APPROVE_USER: 'user/approve-user/',
     REJECT_USER: 'user/reject-user/',
+    REGISTER: 'user/register/',
+    SUPERVISORS: 'user/supervisors/',
+    PROFILE: 'user/profile/',
+
+    // Time Record Approvals (supervisor)
+    PENDING_APPROVALS: 'timeseries/pending/',
+    APPROVE_RECORD: 'timeseries/approve/',
+    REJECT_RECORD: 'timeseries/reject/',
 
     // Notes
     ADD_NOTE: 'timeseries/add-note/',
@@ -68,6 +76,14 @@ export const TASK_STATUS = {
     DONE: 'done',
     BLOCKED: 'blocked',
     PAUSED: 'paused',
+};
+
+// Badge display config for task statuses — shared across TaskItem, TaskDetailModal, Dashboard
+export const TASK_STATUS_BADGE = {
+    in_progress: { variant: 'blue', label: 'In Progress' },
+    done: { variant: 'green', label: 'Done' },
+    blocked: { variant: 'red', label: 'Blocked' },
+    paused: { variant: 'yellow', label: 'Paused' },
 };
 
 // Local Storage Keys

@@ -3,15 +3,10 @@ import Badge from '../common/Badge';
 import Button from '../common/Button';
 import { updateTask } from '../../api/tasks';
 import { useToast } from '../../context/ToastContext';
-import { TASK_STATUS } from '../../utils/constants';
+import { TASK_STATUS, TASK_STATUS_BADGE } from '../../utils/constants';
 import './TaskModal.css';
 
-const STATUS_BADGE = {
-    [TASK_STATUS.IN_PROGRESS]: { variant: 'blue', label: 'In Progress' },
-    [TASK_STATUS.DONE]: { variant: 'green', label: 'Done' },
-    [TASK_STATUS.BLOCKED]: { variant: 'red', label: 'Blocked' },
-    [TASK_STATUS.PAUSED]: { variant: 'yellow', label: 'Paused' },
-};
+const STATUS_BADGE = TASK_STATUS_BADGE;
 
 const TaskDetailModal = ({ task, onClose, onStatusChanged }) => {
     const { showToast } = useToast();
@@ -40,7 +35,7 @@ const TaskDetailModal = ({ task, onClose, onStatusChanged }) => {
             <div className="modal-box task-detail-modal" onClick={e => e.stopPropagation()}>
                 <div className="modal-header">
                     <h2>Task Details</h2>
-                    <button className="modal-close" onClick={onClose}>✕</button>
+                    <button className="modal-close" onClick={onClose} aria-label="Close">✕</button>
                 </div>
 
                 <div className="task-detail-body">

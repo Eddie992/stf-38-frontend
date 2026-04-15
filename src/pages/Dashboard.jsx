@@ -5,7 +5,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useTimeTrack } from '../context/TimeTrackContext';
 import { getMyRecords } from '../api/timetrack';
 import { getAssignedToMe, getAssignedByMe, getMyTasks, deleteTask } from '../api/tasks';
-import { CLOCK_STATES, API_ENDPOINTS, TASK_STATUS } from '../utils/constants';
+import { CLOCK_STATES, API_ENDPOINTS, TASK_STATUS, TASK_STATUS_BADGE } from '../utils/constants';
 import axiosInstance from '../api/axios';
 import { formatHours, formatTime, getFirstDayOfMonth, getToday, calculateTotalHours } from '../utils/timeUtils';
 import Button from '../components/common/Button';
@@ -14,12 +14,7 @@ import RecentCommunications from '../components/Dashboard/RecentCommunications';
 import TaskDetailModal from '../components/Tasks/TaskDetailModal';
 import './Dashboard.css';
 
-const STATUS_BADGE = {
-    [TASK_STATUS.IN_PROGRESS]: { variant: 'blue', label: 'In Progress' },
-    [TASK_STATUS.DONE]: { variant: 'green', label: 'Done' },
-    [TASK_STATUS.BLOCKED]: { variant: 'red', label: 'Blocked' },
-    [TASK_STATUS.PAUSED]: { variant: 'yellow', label: 'Paused' },
-};
+const STATUS_BADGE = TASK_STATUS_BADGE;
 
 const Dashboard = () => {
     const { user, isSupervisor } = useAuth();
@@ -46,9 +41,11 @@ const Dashboard = () => {
         return () => clearInterval(timer);
     }, []);
 
+    // Only re-fetch stats when clock-out happens (end of day) or on mount.
+    // Clocking in/starting breaks don't change monthly totals.
     useEffect(() => {
         fetchDashboardStats();
-    }, [clockStatus]);
+    }, []);
 
     const fetchTasks = async () => {
         setTasksRefreshing(true);

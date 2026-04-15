@@ -2,6 +2,10 @@ import React, { useState } from 'react';
 import { User } from 'lucide-react';
 import Tabs from '../components/Settings/Tabs';
 import Button from '../components/common/Button';
+import { useAuth } from '../hooks/useAuth';
+import axiosInstance from '../api/axios';
+import { API_ENDPOINTS } from '../utils/constants';
+import { useToast } from '../context/ToastContext';
 import './Settings.css';
 
 const SETTINGS_TABS = [
@@ -11,7 +15,37 @@ const SETTINGS_TABS = [
 ];
 
 const Settings = () => {
+    const { user, refreshUser } = useAuth();
+    const { showToast } = useToast();
     const [activeTab, setActiveTab] = useState('profile');
+    const [saving, setSaving] = useState(false);
+    const [form, setForm] = useState({
+        first_name: user?.first_name || '',
+        last_name: user?.last_name || '',
+        email: user?.email || '',
+        phone: user?.phone || '',
+    });
+
+    const handleChange = (e) => {
+        setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setSaving(true);
+        try {
+            await axiosInstance.patch(API_ENDPOINTS.PROFILE, form);
+            await refreshUser();
+            showToast('Profile updated successfully', 'success');
+        } catch (err) {
+            const msg = err.response?.data
+                ? Object.values(err.response.data).flat().join(' ')
+                : 'Failed to save changes.';
+            showToast(msg, 'error');
+        } finally {
+            setSaving(false);
+        }
+    };
 
     return (
         <div className="settings-page">
@@ -24,53 +58,42 @@ const Settings = () => {
 
             <div className="settings-form-card">
                 {activeTab === 'profile' ? (
-                    <form onSubmit={(e) => e.preventDefault()}>
+                    <form onSubmit={handleSubmit}>
                         <h2 className="settings-section-title">
                             <User size={16} />
                             Personal Information
                         </h2>
                         <div className="form-row">
                             <div className="form-group">
-                                <label>Full Name</label>
-                                <input type="text" defaultValue="John Doe" />
+                                <label>First Name</label>
+                                <input type="text" name="first_name" value={form.first_name} onChange={handleChange} />
                             </div>
                             <div className="form-group">
-                                <label>Job Title</label>
-                                <input type="text" defaultValue="Software Engineer" />
+                                <label>Last Name</label>
+                                <input type="text" name="last_name" value={form.last_name} onChange={handleChange} />
                             </div>
                         </div>
                         <div className="form-row">
                             <div className="form-group">
                                 <label>Email Address</label>
-                                <input type="email" defaultValue="john.doe@example.com" />
+                                <input type="email" name="email" value={form.email} onChange={handleChange} />
                             </div>
                             <div className="form-group">
                                 <label>Work Phone</label>
-                                <input type="tel" placeholder="+1 (555) 000-0000" />
-                            </div>
-                        </div>
-                        <div className="form-row">
-                            <div className="form-group">
-                                <label>Timezone</label>
-                                <select defaultValue="EST">
-                                    <option value="EST">Eastern Standard Time (EST)</option>
-                                    <option value="CST">Central Standard Time (CST)</option>
-                                    <option value="PST">Pacific Standard Time (PST)</option>
-                                    <option value="UTC">UTC</option>
-                                </select>
-                            </div>
-                            <div className="form-group">
-                                <label>Language</label>
-                                <select defaultValue="en-US">
-                                    <option value="en-US">English (US)</option>
-                                    <option value="en-GB">English (UK)</option>
-                                </select>
+                                <input type="tel" name="phone" value={form.phone} onChange={handleChange} placeholder="+1 (555) 000-0000" />
                             </div>
                         </div>
 
                         <div className="form-actions">
-                            <Button variant="ghost" type="button">Cancel</Button>
-                            <Button variant="primary" type="submit">Save Changes</Button>
+                            <Button variant="ghost" type="button" onClick={() => setForm({
+                                first_name: user?.first_name || '',
+                                last_name: user?.last_name || '',
+                                email: user?.email || '',
+                                phone: user?.phone || '',
+                            })}>Cancel</Button>
+                            <Button variant="primary" type="submit" disabled={saving}>
+                                {saving ? 'Saving...' : 'Save Changes'}
+                            </Button>
                         </div>
                     </form>
                 ) : (

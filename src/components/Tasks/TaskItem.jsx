@@ -1,14 +1,9 @@
 import React, { useState } from 'react';
 import Badge from '../common/Badge';
 import TaskDetailModal from './TaskDetailModal';
-import { TASK_STATUS } from '../../utils/constants';
+import { TASK_STATUS, TASK_STATUS_BADGE } from '../../utils/constants';
 
-const STATUS_BADGE = {
-    [TASK_STATUS.IN_PROGRESS]: { variant: 'blue', label: 'In Progress' },
-    [TASK_STATUS.DONE]: { variant: 'green', label: 'Done' },
-    [TASK_STATUS.BLOCKED]: { variant: 'red', label: 'Blocked' },
-    [TASK_STATUS.PAUSED]: { variant: 'yellow', label: 'Paused' },
-};
+const STATUS_BADGE = TASK_STATUS_BADGE;
 
 const TaskItem = ({ task: initialTask, onStatusChange }) => {
     const [task, setTask] = useState(initialTask);

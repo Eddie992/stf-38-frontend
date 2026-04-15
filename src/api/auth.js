@@ -89,6 +89,11 @@ export const isAuthenticated = () => {
  * @returns {Object|null} User data or null
  */
 export const getStoredUser = () => {
-    const userData = localStorage.getItem(STORAGE_KEYS.USER_DATA);
-    return userData ? JSON.parse(userData) : null;
+    try {
+        const userData = localStorage.getItem(STORAGE_KEYS.USER_DATA);
+        return userData ? JSON.parse(userData) : null;
+    } catch {
+        localStorage.removeItem(STORAGE_KEYS.USER_DATA);
+        return null;
+    }
 };

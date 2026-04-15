@@ -45,7 +45,7 @@ const AssignTaskModal = ({ employees, onClose, onCreated }) => {
             <div className="modal-box" onClick={e => e.stopPropagation()}>
                 <div className="modal-header">
                     <h2>Assign Task</h2>
-                    <button className="modal-close" onClick={onClose}>✕</button>
+                    <button className="modal-close" onClick={onClose} aria-label="Close">✕</button>
                 </div>
                 <form onSubmit={handleSubmit} className="modal-form">
                     <div className="form-group">

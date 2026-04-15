@@ -42,9 +42,9 @@ const Onboarding = () => {
     });
 
     useEffect(() => {
-        axiosInstance.get('user/supervisors/')
+        axiosInstance.get(API_ENDPOINTS.SUPERVISORS)
             .then(res => setSupervisors(res.data))
-            .catch(err => console.error('Failed to fetch supervisors:', err));
+            .catch(() => showToast('Could not load supervisors list', 'error'));
     }, []);
 
     const handleChange = (e) => {
@@ -62,7 +62,7 @@ const Onboarding = () => {
         );
 
         try {
-            await axiosInstance.put('user/profile/', payload);
+            await axiosInstance.put(API_ENDPOINTS.PROFILE, payload);
             // Fetch fresh user data (with updated role + is_approved) into context
             await refreshUser();
             showToast('Profile completed!', 'success');

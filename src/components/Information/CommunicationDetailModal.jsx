@@ -45,7 +45,7 @@ const CommunicationDetailModal = ({ comm, onClose, onUpdated }) => {
                             </Badge>
                         </div>
                     </div>
-                    <button className="modal-close" onClick={onClose}>✕</button>
+                    <button className="modal-close" onClick={onClose} aria-label="Close">✕</button>
                 </div>
 
                 <div className="comm-detail-body">

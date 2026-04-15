@@ -64,7 +64,7 @@ const History = () => {
                     <h1>Time Log History</h1>
                     <p>Review and analyze your productivity metrics and attendance logs.</p>
                 </div>
-                <Button variant="ghost" size="md" icon={<Download size={16} />}>Export</Button>
+                <Button variant="ghost" size="md" icon={<Download size={16} />} disabled title="Export coming soon">Export</Button>
             </div>
 
             <DateRangeFilter onFilter={handleFilter} onClear={handleClear} />
@@ -89,8 +89,8 @@ const History = () => {
                             </tr>
                         </thead>
                         <tbody>
-                            {filteredData.map((row, i) => (
-                                <tr key={i}>
+                            {filteredData.map((row) => (
+                                <tr key={row.date}>
                                     <td>
                                         <span className="day-name">{row.day}</span>
                                         <span className="day-sub">{row.shiftType}</span>
