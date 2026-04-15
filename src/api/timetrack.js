@@ -16,9 +16,9 @@ export const clockIn = async () => {
  * Clock out
  * @returns {Promise} Response with clock out data
  */
-export const clockOut = async () => {
+export const clockOut = async (confirm = false) => {
     if (USE_MOCK_API) return (await mockAPI.clockOut()).data;
-    const response = await axiosInstance.post(API_ENDPOINTS.CLOCK_OUT);
+    const response = await axiosInstance.post(API_ENDPOINTS.CLOCK_OUT, confirm ? { confirm: true } : {});
     return response.data;
 };
 

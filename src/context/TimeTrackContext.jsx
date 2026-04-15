@@ -4,6 +4,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useToast } from './ToastContext';
 import { clockIn, clockOut, startBreak, endBreak, getMyRecords } from '../api/timetrack';
 import { CLOCK_STATES } from '../utils/constants';
+import ConfirmModal from '../components/common/ConfirmModal';
 
 const TimeTrackContext = createContext(null);
 
@@ -12,6 +13,7 @@ export const TimeTrackProvider = ({ children }) => {
     const { showToast } = useToast();
     const [clockStatus, setClockStatus] = useState(CLOCK_STATES.NOT_CLOCKED_IN);
     const [loading, setLoading] = useState(true);
+    const [confirmData, setConfirmData] = useState(null);
 
     const fetchStatus = async () => {
         setLoading(true);
@@ -89,7 +91,26 @@ export const TimeTrackProvider = ({ children }) => {
     const handleClockOut = async () => {
         setLoading(true);
         try {
-            await clockOut();
+            const data = await clockOut();
+            if (data.requires_confirmation) {
+                setConfirmData({ message: data.message });
+                return;
+            }
+            setClockStatus(CLOCK_STATES.CLOCKED_OUT);
+            showToast('Clocked out successfully.', 'success');
+        } catch (err) {
+            const errorMsg = err.response?.data?.error || 'Failed to clock out.';
+            showToast(errorMsg, 'error');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleConfirmClockOut = async () => {
+        setConfirmData(null);
+        setLoading(true);
+        try {
+            await clockOut(true);
             setClockStatus(CLOCK_STATES.CLOCKED_OUT);
             showToast('Clocked out successfully.', 'success');
         } catch (err) {
@@ -110,7 +131,21 @@ export const TimeTrackProvider = ({ children }) => {
         handleClockOut,
     };
 
-    return <TimeTrackContext.Provider value={value}>{children}</TimeTrackContext.Provider>;
+    return (
+        <TimeTrackContext.Provider value={value}>
+            {children}
+            {confirmData && (
+                <ConfirmModal
+                    title="Clock out early?"
+                    message={confirmData.message}
+                    confirmLabel="Yes, clock out"
+                    cancelLabel="Stay"
+                    onConfirm={handleConfirmClockOut}
+                    onCancel={() => setConfirmData(null)}
+                />
+            )}
+        </TimeTrackContext.Provider>
+    );
 };
 
 export const useTimeTrack = () => {
