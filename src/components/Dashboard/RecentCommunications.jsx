@@ -63,15 +63,17 @@ const RecentCommunications = () => {
                 >
                     My Department
                 </button>
-                <Link to="/information" className="tasks-view-all">View all</Link>
-                <button
-                    className={`card-refresh-btn${refreshing ? ' spinning' : ''}`}
-                    onClick={() => fetchComms(true)}
-                    disabled={refreshing}
-                    title="Refresh communications"
-                >
-                    <RefreshCw size={14} />
-                </button>
+                <div className="tasks-tab-actions">
+                    <Link to="/information" className="tasks-view-all">View all</Link>
+                    <button
+                        className={`card-refresh-btn${refreshing ? ' spinning' : ''}`}
+                        onClick={() => fetchComms(true)}
+                        disabled={refreshing}
+                        title="Refresh communications"
+                    >
+                        <RefreshCw size={14} />
+                    </button>
+                </div>
             </div>
 
             {loading ? (

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { RefreshCw } from 'lucide-react';
 import Card from '../common/Card';
 import Button from '../common/Button';
 import CommunicationCard from './CommunicationCard';
@@ -11,11 +12,13 @@ const CommunicationFeed = () => {
     const { showToast } = useToast();
     const [communications, setCommunications] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [refreshing, setRefreshing] = useState(false);
     const [showPostModal, setShowPostModal] = useState(false);
     const [selectedComm, setSelectedComm] = useState(null);
 
-    const fetchComms = useCallback(async () => {
-        setLoading(true);
+    const fetchComms = useCallback(async (isRefresh = false) => {
+        if (isRefresh) setRefreshing(true);
+        else setLoading(true);
         try {
             const data = await getCommunications();
             setCommunications(data);
@@ -23,6 +26,7 @@ const CommunicationFeed = () => {
             showToast('Failed to load communications', 'error');
         } finally {
             setLoading(false);
+            setRefreshing(false);
         }
     }, []);
 
@@ -31,9 +35,19 @@ const CommunicationFeed = () => {
     }, [fetchComms]);
 
     const postBtn = (
-        <Button variant="black" size="sm" onClick={() => setShowPostModal(true)}>
-            + New Post
-        </Button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
+            <Button variant="black" size="sm" onClick={() => setShowPostModal(true)}>
+                + New Post
+            </Button>
+            <button
+                className={`card-refresh-btn${refreshing ? ' spinning' : ''}`}
+                onClick={() => fetchComms(true)}
+                disabled={refreshing}
+                title="Refresh"
+            >
+                <RefreshCw size={14} />
+            </button>
+        </div>
     );
 
     return (

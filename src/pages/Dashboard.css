@@ -237,8 +237,31 @@
     border-bottom-color: var(--primary);
 }
 
-.tasks-view-all {
+.tasks-tab-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     margin-left: auto;
+}
+
+.tasks-add-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--on-surface-muted);
+    padding: 2px;
+    border-radius: 4px;
+    transition: color 0.15s;
+}
+
+.tasks-add-btn:hover {
+    color: var(--primary);
+}
+
+.tasks-view-all {
     font-size: 0.78rem;
     font-weight: 600;
     color: var(--primary);
@@ -409,6 +432,20 @@
 /* ============================================================
    STAT CARDS (right column, stacked)
    ============================================================ */
+.stat-cards-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.stat-cards-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--on-surface-muted);
+}
+
 .stat-card {
     background-color: var(--surface-low);
     border-radius: var(--radius-md);

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { RefreshCw } from 'lucide-react';
 import Card from '../common/Card';
 import Button from '../common/Button';
 import { getExtensions, createExtension } from '../../api/information';
@@ -108,25 +109,43 @@ const ExtensionLookup = () => {
     const { user } = useAuth();
     const [extensions, setExtensions] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [refreshing, setRefreshing] = useState(false);
     const [showAddModal, setShowAddModal] = useState(false);
 
-    const fetchExtensions = () => {
-        setLoading(true);
+    const fetchExtensions = (isRefresh = false) => {
+        if (isRefresh) setRefreshing(true);
+        else setLoading(true);
         getExtensions()
             .then(setExtensions)
             .catch(() => showToast('Failed to load extensions', 'error'))
-            .finally(() => setLoading(false));
+            .finally(() => { setLoading(false); setRefreshing(false); });
     };
 
     useEffect(() => {
         fetchExtensions();
     }, []);
 
-    const addBtn = canAddExtension(user) ? (
-        <Button variant="black" size="sm" onClick={() => setShowAddModal(true)}>
-            + Add
-        </Button>
-    ) : null;
+    const refreshBtn = (
+        <button
+            className={`card-refresh-btn${refreshing ? ' spinning' : ''}`}
+            onClick={() => fetchExtensions(true)}
+            disabled={refreshing}
+            title="Refresh"
+        >
+            <RefreshCw size={14} />
+        </button>
+    );
+
+    const addBtn = (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
+            {canAddExtension(user) && (
+                <Button variant="black" size="sm" onClick={() => setShowAddModal(true)}>
+                    + Add
+                </Button>
+            )}
+            {refreshBtn}
+        </div>
+    );
 
     return (
         <>

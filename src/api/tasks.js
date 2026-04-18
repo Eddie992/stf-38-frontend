@@ -21,3 +21,6 @@ export const updateTask = (id, data) =>
 
 export const deleteTask = (id) =>
     axiosInstance.delete(`${API_ENDPOINTS.TASKS}${id}/`).then(r => r.data);
+
+export const archiveTask = (id) =>
+    axiosInstance.patch(`${API_ENDPOINTS.TASKS}${id}/`, { status: 'archived' }).then(r => r.data);

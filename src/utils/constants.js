@@ -76,6 +76,7 @@ export const TASK_STATUS = {
     DONE: 'done',
     BLOCKED: 'blocked',
     PAUSED: 'paused',
+    ARCHIVED: 'archived',
 };
 
 // Badge display config for task statuses — shared across TaskItem, TaskDetailModal, Dashboard
@@ -84,6 +85,7 @@ export const TASK_STATUS_BADGE = {
     done: { variant: 'green', label: 'Done' },
     blocked: { variant: 'red', label: 'Blocked' },
     paused: { variant: 'yellow', label: 'Paused' },
+    archived: { variant: 'gray', label: 'Archived' },
 };
 
 // Local Storage Keys

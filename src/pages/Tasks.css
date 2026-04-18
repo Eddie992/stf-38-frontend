@@ -21,16 +21,140 @@
 }
 
 /* ============================================================
-   TASKS LAYOUT
+   TASKS PAGE LAYOUT
    ============================================================ */
+.tasks-page-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
 .tasks-layout {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1rem;
 }
 
+/* ── Assigned Tasks card: tab-style variant of task-column-card ── */
+.tasks-card--column {
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+}
+
+/* Card header row above the tab bar */
+.tasks-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.875rem 1.5rem 0;
+}
+
+.tasks-card-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.tasks-card-title-icon {
+    color: var(--on-surface-muted);
+    flex-shrink: 0;
+}
+
+.tasks-card-title {
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--on-surface);
+}
+
+.tasks-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+/* Inner tab bar: no top padding since the header row sits above */
+.tasks-tabs--inner {
+    padding-top: 0;
+}
+
+/* ── Tab body: padded content area below the tab bar ── */
+.tasks-tab-body {
+    padding: 1rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+}
+
+/* ── Count pill inside a tab label ── */
+.tasks-tab-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.62rem;
+    font-weight: 700;
+    background-color: var(--surface-high);
+    color: var(--on-surface-muted);
+    border-radius: 99px;
+    padding: 1px 6px;
+    margin-left: 5px;
+    min-width: 18px;
+}
+
+.tasks-tab.active .tasks-tab-pill {
+    background-color: rgba(96, 165, 250, 0.15);
+    color: var(--primary);
+}
+
+/* ── Rich empty states ── */
+.tasks-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 2rem 1rem;
+    text-align: center;
+}
+
+.tasks-empty-icon {
+    color: var(--on-surface-muted);
+    opacity: 0.4;
+    margin-bottom: 0.25rem;
+}
+
+.tasks-empty-title {
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--on-surface-muted);
+    margin: 0;
+}
+
+.tasks-empty-sub {
+    font-size: 0.75rem;
+    color: var(--on-surface-muted);
+    opacity: 0.75;
+    margin: 0;
+}
+
+.tasks-empty-cta {
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.35rem 0.9rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--outline-subtle);
+    background: var(--surface-high);
+    color: var(--on-surface);
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.tasks-empty-cta:hover {
+    background: var(--surface-highest);
+}
+
 /* ============================================================
-   TASK COLUMN CARD
+   TASK COLUMN CARD (My Tasks and employee views)
    ============================================================ */
 .task-column-card {
     background-color: var(--surface);
@@ -45,7 +169,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.25rem;
 }
 
 .task-column-title {
@@ -167,6 +291,199 @@
 }
 
 /* ============================================================
+   TASK GROUPS (Ongoing / Complete inside Assigned Tasks card)
+   ============================================================ */
+.task-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.task-group + .task-group {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--outline-subtle);
+}
+
+.task-group-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.task-group-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--on-surface-muted);
+}
+
+.task-group-count {
+    font-size: 0.68rem;
+    font-weight: 700;
+    background-color: var(--surface-high);
+    color: var(--on-surface-muted);
+    border-radius: 99px;
+    padding: 1px 7px;
+    min-width: 20px;
+    text-align: center;
+}
+
+.task-group-empty {
+    font-size: 0.78rem;
+    color: var(--on-surface-muted);
+    padding: 0.5rem 0;
+    margin: 0;
+}
+
+.task-group-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+/* ── Delete button on My Tasks items ── */
+.task-item-delete-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--on-surface-muted);
+    display: flex;
+    align-items: center;
+    padding: 0.2rem;
+    border-radius: var(--radius-sm);
+    transition: color 0.15s, background 0.15s;
+    flex-shrink: 0;
+    opacity: 0;
+}
+
+.task-item:hover .task-item-delete-btn {
+    opacity: 1;
+}
+
+.task-item-delete-btn:hover {
+    color: var(--danger);
+    background-color: rgba(248, 113, 113, 0.1);
+    opacity: 1;
+}
+
+.task-item-delete-confirm {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    flex-shrink: 0;
+}
+
+/* ── Archive / Restore action buttons on task items ── */
+.task-header-right {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+}
+
+.task-archive-btn,
+.task-restore-btn {
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--outline-subtle);
+    background: var(--surface-high);
+    color: var(--on-surface-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
+}
+
+.task-archive-btn:hover {
+    background: var(--surface-highest);
+    color: var(--on-surface);
+}
+
+.task-restore-btn:hover {
+    background: var(--primary-subtle, rgba(96,165,250,0.12));
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+/* ── Archive all button inside group header ── */
+.task-archive-all-btn {
+    margin-left: auto;
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--outline-subtle);
+    background: none;
+    color: var(--on-surface-muted);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.task-archive-all-btn:hover {
+    background: var(--surface-high);
+    color: var(--on-surface);
+}
+
+/* ── Dimmed style for completed task items ── */
+.task-item-complete {
+    border-left-color: var(--success);
+    opacity: 0.85;
+}
+
+/* ── Archived Tasks section — lower elevation than main card ── */
+.tasks-archived-section {
+    background-color: var(--surface-low);
+    border-radius: var(--radius-xl);
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18),
+                inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+}
+
+.tasks-archived-header {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+
+.tasks-archived-title {
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--on-surface-muted);
+}
+
+.task-archive-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--on-surface-muted);
+    background: var(--surface-high);
+    border-radius: 99px;
+    padding: 2px 8px;
+}
+
+.task-item-archived {
+    opacity: 0.6;
+    border-left-color: var(--outline-subtle);
+}
+
+.task-item-archived:hover {
+    opacity: 0.85;
+}
+
+.task-archived-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0.625rem;
+}
+
+/* ============================================================
    RESPONSIVE
    ============================================================ */
 @media (max-width: 900px) {
@@ -180,8 +497,20 @@
         font-size: 1.5rem;
     }
 
+    .tasks-tab-body {
+        padding: 0.75rem 1rem;
+    }
+
     .task-column-card {
         padding: 1rem;
+    }
+
+    .tasks-archived-section {
+        padding: 1rem;
+    }
+
+    .task-archived-grid {
+        grid-template-columns: 1fr;
     }
 }
 

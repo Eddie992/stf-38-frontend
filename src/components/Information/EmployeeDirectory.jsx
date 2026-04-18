@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { RefreshCw } from 'lucide-react';
 import Card from '../common/Card';
 import { getEmployees, getEmployeeDetail } from '../../api/information';
 import { useToast } from '../../context/ToastContext';
@@ -73,68 +74,71 @@ const EmployeeDirectory = () => {
     const { showToast } = useToast();
     const [departments, setDepartments] = useState([]);   // [{ name, employees[] }]
     const [loading, setLoading] = useState(true);
+    const [refreshing, setRefreshing] = useState(false);
     const [search, setSearch] = useState('');
     const [openDepts, setOpenDepts] = useState({});       // { deptName: bool }
     const [selectedPerson, setSelectedPerson] = useState(null);
     const [personCache, setPersonCache] = useState({});   // id → full detail
     const [personLoading, setPersonLoading] = useState(null); // id being fetched
 
-    useEffect(() => {
-        const load = async () => {
-            try {
-                const list = await getEmployees();
+    const fetchDirectory = useCallback(async (isRefresh = false) => {
+        if (isRefresh) setRefreshing(true);
+        else setLoading(true);
+        try {
+            const list = await getEmployees();
 
-                // Fetch details for all employees in parallel; fall back gracefully
-                const results = await Promise.allSettled(
-                    list.map(emp => getEmployeeDetail(emp.id))
-                );
+            // Fetch details for all employees in parallel; fall back gracefully
+            const results = await Promise.allSettled(
+                list.map(emp => getEmployeeDetail(emp.id))
+            );
 
-                // Build enriched employee list
-                const enriched = list.map((emp, i) => {
-                    const result = results[i];
-                    const detail = result.status === 'fulfilled' ? result.value : null;
-                    return {
-                        ...emp,
-                        department: detail?.department || 'Other',
-                        position: detail?.position || '',
-                        unit: detail?.unit || '',
-                        phone: detail?.phone || '',
-                        employee_id: detail?.employee_id || '',
-                        grade: detail?.grade || '',
-                        _hasDetail: result.status === 'fulfilled',
-                    };
-                });
+            // Build enriched employee list
+            const enriched = list.map((emp, i) => {
+                const result = results[i];
+                const detail = result.status === 'fulfilled' ? result.value : null;
+                return {
+                    ...emp,
+                    department: detail?.department || 'Other',
+                    position: detail?.position || '',
+                    unit: detail?.unit || '',
+                    phone: detail?.phone || '',
+                    employee_id: detail?.employee_id || '',
+                    grade: detail?.grade || '',
+                    _hasDetail: result.status === 'fulfilled',
+                };
+            });
 
-                // Cache all enriched data
-                const cache = {};
-                enriched.forEach(e => { cache[e.id] = e; });
-                setPersonCache(cache);
+            // Cache all enriched data
+            const cache = {};
+            enriched.forEach(e => { cache[e.id] = e; });
+            setPersonCache(cache);
 
-                // Group by department (sorted alphabetically, "Other" last)
-                const deptMap = {};
-                enriched.forEach(emp => {
-                    const dept = emp.department;
-                    if (!deptMap[dept]) deptMap[dept] = [];
-                    deptMap[dept].push(emp);
-                });
+            // Group by department (sorted alphabetically, "Other" last)
+            const deptMap = {};
+            enriched.forEach(emp => {
+                const dept = emp.department;
+                if (!deptMap[dept]) deptMap[dept] = [];
+                deptMap[dept].push(emp);
+            });
 
-                const sorted = Object.entries(deptMap)
-                    .sort(([a], [b]) => {
-                        if (a === 'Other') return 1;
-                        if (b === 'Other') return -1;
-                        return a.localeCompare(b);
-                    })
-                    .map(([name, employees]) => ({ name, employees }));
+            const sorted = Object.entries(deptMap)
+                .sort(([a], [b]) => {
+                    if (a === 'Other') return 1;
+                    if (b === 'Other') return -1;
+                    return a.localeCompare(b);
+                })
+                .map(([name, employees]) => ({ name, employees }));
 
-                setDepartments(sorted);
-            } catch (err) {
-                showToast('Failed to load directory', 'error');
-            } finally {
-                setLoading(false);
-            }
-        };
-        load();
+            setDepartments(sorted);
+        } catch (err) {
+            showToast('Failed to load directory', 'error');
+        } finally {
+            setLoading(false);
+            setRefreshing(false);
+        }
     }, []);
+
+    useEffect(() => { fetchDirectory(); }, [fetchDirectory]);
 
     const toggleDept = (name) => {
         setOpenDepts(prev => ({ ...prev, [name]: !prev[name] }));
@@ -175,7 +179,20 @@ const EmployeeDirectory = () => {
 
     return (
         <>
-            <Card title="Employee Directory" className="directory-card">
+            <Card
+                title="Employee Directory"
+                className="directory-card"
+                actions={
+                    <button
+                        className={`card-refresh-btn${refreshing ? ' spinning' : ''}`}
+                        onClick={() => fetchDirectory(true)}
+                        disabled={refreshing}
+                        title="Refresh"
+                    >
+                        <RefreshCw size={14} />
+                    </button>
+                }
+            >
                 <input
                     type="text"
                     className="directory-search"

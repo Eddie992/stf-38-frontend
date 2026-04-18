@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { UserPlus, LogIn, LogOut, Coffee, RotateCcw, Trash2, CheckSquare, RefreshCw } from 'lucide-react';
+import { UserPlus, LogIn, LogOut, Coffee, RotateCcw, Trash2, CheckSquare, RefreshCw, Plus } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useTimeTrack } from '../context/TimeTrackContext';
 import { getMyRecords } from '../api/timetrack';
@@ -12,6 +12,7 @@ import Button from '../components/common/Button';
 import Badge from '../components/common/Badge';
 import RecentCommunications from '../components/Dashboard/RecentCommunications';
 import TaskDetailModal from '../components/Tasks/TaskDetailModal';
+import AddTaskModal from '../components/Tasks/AddTaskModal';
 import './Dashboard.css';
 
 const STATUS_BADGE = TASK_STATUS_BADGE;
@@ -27,6 +28,7 @@ const Dashboard = () => {
     const [currentTime, setCurrentTime] = useState(new Date());
     const [pendingDeleteId, setPendingDeleteId] = useState(null);
     const [tasksRefreshing, setTasksRefreshing] = useState(false);
+    const [showAddTaskModal, setShowAddTaskModal] = useState(false);
 
     const [stats, setStats] = useState({
         monthlyHours: '0h',
@@ -35,6 +37,7 @@ const Dashboard = () => {
         overtime: '0h'
     });
     const [statsLoading, setStatsLoading] = useState(true);
+    const [statsRefreshing, setStatsRefreshing] = useState(false);
 
     useEffect(() => {
         const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -90,8 +93,9 @@ const Dashboard = () => {
         }
     }, [user?.role]);
 
-    const fetchDashboardStats = async () => {
-        setStatsLoading(true);
+    const fetchDashboardStats = async (isRefresh = false) => {
+        if (isRefresh) setStatsRefreshing(true);
+        else setStatsLoading(true);
         try {
             const monthStart = getFirstDayOfMonth();
             const monthData = await getMyRecords({ start_date: monthStart });
@@ -108,6 +112,7 @@ const Dashboard = () => {
             console.error('Failed to fetch dashboard stats:', error);
         } finally {
             setStatsLoading(false);
+            setStatsRefreshing(false);
         }
     };
 
@@ -240,15 +245,26 @@ const Dashboard = () => {
                             >
                                 My Tasks
                             </button>
-                            <Link to="/tasks" className="tasks-view-all">View All</Link>
-                            <button
-                                className={`card-refresh-btn${tasksRefreshing ? ' spinning' : ''}`}
-                                onClick={fetchTasks}
-                                disabled={tasksRefreshing}
-                                title="Refresh tasks"
-                            >
-                                <RefreshCw size={14} />
-                            </button>
+                            <div className="tasks-tab-actions">
+                                {activeTaskTab === 'my' && (
+                                    <button
+                                        className="tasks-add-btn"
+                                        onClick={() => setShowAddTaskModal(true)}
+                                        title="Add new task"
+                                    >
+                                        <Plus size={14} />
+                                    </button>
+                                )}
+                                <Link to="/tasks" className="tasks-view-all">View All</Link>
+                                <button
+                                    className={`card-refresh-btn${tasksRefreshing ? ' spinning' : ''}`}
+                                    onClick={fetchTasks}
+                                    disabled={tasksRefreshing}
+                                    title="Refresh tasks"
+                                >
+                                    <RefreshCw size={14} />
+                                </button>
+                            </div>
                         </div>
                         <div className="tasks-tab-content">
                             {activeTasks.length === 0 ? (
@@ -299,6 +315,17 @@ const Dashboard = () => {
 
                 {/* ── RIGHT COLUMN ── */}
                 <div className="dashboard-right">
+                    <div className="stat-cards-header">
+                        <span className="stat-cards-label">My Stats</span>
+                        <button
+                            className={`card-refresh-btn${statsRefreshing ? ' spinning' : ''}`}
+                            onClick={() => fetchDashboardStats(true)}
+                            disabled={statsRefreshing}
+                            title="Refresh stats"
+                        >
+                            <RefreshCw size={14} />
+                        </button>
+                    </div>
                     <div className="stat-card">
                         <p className="stat-label">Total Hours Worked</p>
                         <p className="stat-value">{statsLoading ? '...' : stats.monthlyHours}</p>
@@ -317,6 +344,12 @@ const Dashboard = () => {
                 </div>
             </div>
 
+            {showAddTaskModal && (
+                <AddTaskModal
+                    onClose={() => setShowAddTaskModal(false)}
+                    onCreated={fetchTasks}
+                />
+            )}
             {selectedTask && (
                 <TaskDetailModal
                     task={selectedTask}
