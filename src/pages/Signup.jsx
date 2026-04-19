@@ -39,9 +39,19 @@ const Signup = () => {
             navigate('/login', { state: { message: 'Registration successful! Please log in.' } });
         } catch (err) {
             const data = err.response?.data;
-            const msg = data
-                ? Object.values(data).flat().join(' ')
-                : 'Registration failed. Please try again.';
+            let msg = 'Registration failed. Please try again.';
+            if (data) {
+                if (typeof data === 'string') {
+                    msg = 'Registration failed. Please try again.';
+                } else if (data.detail) {
+                    msg = data.detail;
+                } else {
+                    msg = Object.values(data)
+                        .flat()
+                        .map(e => (typeof e === 'string' ? e : e.message || String(e)))
+                        .join(' ');
+                }
+            }
             setError(msg);
         } finally {
             setIsLoading(false);
