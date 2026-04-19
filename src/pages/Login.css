@@ -14,6 +14,22 @@
     50%       { transform: translateY(-9px); }
 }
 
+@keyframes mobile-bg-shift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+@keyframes login-card-enter {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── MOBILE HEADER (hidden on desktop) ───────────────────── */
+.login-mobile-header {
+    display: none;
+}
+
 /* ── LEFT PANEL ─────────────────────────────────────────── */
 .login-left {
     background-color: #0a0a0a;
@@ -295,15 +311,122 @@
 
 /* ── RESPONSIVE ─────────────────────────────────────────── */
 @media (max-width: 768px) {
+    /* Full-screen blue gradient background */
     .login-container {
-        grid-template-columns: 1fr;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 100vh;
+        background: linear-gradient(160deg, #0d1f38 0%, #1a3a6e 40%, #0d2550 70%, #0a0f1e 100%);
     }
 
     .login-left {
         display: none;
     }
 
+    /* Branding floats on the blue background at the top */
+    .login-mobile-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 3.5rem 1.5rem 2rem;
+        gap: 0.75rem;
+        flex: 1;
+        justify-content: center;
+    }
+
+    .login-mobile-header .login-brand {
+        position: static;
+        transform: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.625rem;
+    }
+
+    .login-mobile-header .login-headline {
+        font-size: 1.75rem;
+        color: #fff;
+    }
+
+    .login-mobile-header .login-tagline {
+        font-size: 0.8rem;
+        opacity: 0.65;
+        max-width: 260px;
+        line-height: 1.5;
+    }
+
+    /* Hide stat cards on mobile — keep layout clean */
+    .login-mobile-stats {
+        display: none;
+    }
+
+    /* Form floats on the blue background — no dark card */
     .login-right {
-        min-height: 100vh;
+        min-height: auto;
+        background: transparent;
+        padding: 0 1.5rem 3rem;
+        animation: login-card-enter 0.5s ease-out both;
+        animation-delay: 0.1s;
+    }
+
+    .login-right .login-form-container {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        max-width: 100%;
+        padding: 0;
+    }
+
+    /* White text on blue background */
+    .login-right .login-form-container h1 {
+        color: #ffffff;
+    }
+
+    .login-right .subtitle {
+        color: rgba(255, 255, 255, 0.6);
+    }
+
+    .login-right .login-form-container .form-group label {
+        color: rgba(255, 255, 255, 0.75);
+    }
+
+    /* Transparent inputs with white borders */
+    .login-right .login-form-container input {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        color: #ffffff;
+    }
+
+    .login-right .login-form-container input:focus {
+        border-color: rgba(255, 255, 255, 0.75);
+        background: rgba(255, 255, 255, 0.15);
+        box-shadow: none;
+    }
+
+    .login-right .login-form-container input::placeholder {
+        color: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Keep error/success messages readable */
+    .login-right .error-message {
+        background: rgba(248, 113, 113, 0.15);
+        border-color: rgba(248, 113, 113, 0.4);
+    }
+
+    .login-right .success-message {
+        background: rgba(74, 222, 128, 0.15);
+        border-color: rgba(74, 222, 128, 0.4);
+    }
+
+    /* Forgot password link */
+    .login-right .forgot-link,
+    .login-right .signup-link {
+        color: rgba(255, 255, 255, 0.55);
+    }
+
+    .login-right .signup-link a {
+        color: #93c5fd;
     }
 }

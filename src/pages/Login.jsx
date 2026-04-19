@@ -40,6 +40,40 @@ const Login = () => {
 
     return (
         <div className="login-container">
+            {/* Mobile-only branding header */}
+            <div className="login-mobile-header">
+                <div className="login-brand">
+                    <div className="login-logo">
+                        <div className="login-logo-icon">
+                            <BarChart2 size={18} strokeWidth={2.5} />
+                        </div>
+                        <span className="login-logo-text">PRODUCTIVITY</span>
+                    </div>
+                    <h2 className="login-headline">
+                        Track time.<br />
+                        <span>Stay ahead.</span>
+                    </h2>
+                    <p className="login-tagline">
+                        The enterprise hub for time tracking, task management,
+                        and team productivity — all in one place.
+                    </p>
+                </div>
+                <div className="login-mobile-stats">
+                    <div className="login-stat-card login-stat-card--1">
+                        <div className="login-stat-value">12<span>/15</span></div>
+                        <div className="login-stat-label">Tasks Today</div>
+                    </div>
+                    <div className="login-stat-card login-stat-card--2">
+                        <div className="login-stat-value">94<span>%</span></div>
+                        <div className="login-stat-label">Team Output</div>
+                    </div>
+                    <div className="login-stat-card login-stat-card--3">
+                        <div className="login-stat-value">6.5<span>h</span></div>
+                        <div className="login-stat-label">Tracked Today</div>
+                    </div>
+                </div>
+            </div>
+
             {/* LEFT — Branding panel */}
             <div className="login-left" ref={panelRef}>
 
