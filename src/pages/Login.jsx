@@ -47,7 +47,7 @@ const Login = () => {
                         <div className="login-logo-icon">
                             <BarChart2 size={18} strokeWidth={2.5} />
                         </div>
-                        <span className="login-logo-text">PRODUCTIVITY</span>
+                        <span className="login-logo-text">STF38</span>
                     </div>
                     <h2 className="login-headline">
                         Track time.<br />
@@ -96,7 +96,7 @@ const Login = () => {
                         <div className="login-logo-icon">
                             <BarChart2 size={18} strokeWidth={2.5} />
                         </div>
-                        <span className="login-logo-text">PRODUCTIVITY</span>
+                        <span className="login-logo-text">STF38</span>
                     </div>
                     <h2 className="login-headline">
                         Track time.<br />

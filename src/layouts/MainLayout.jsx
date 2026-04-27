@@ -40,7 +40,7 @@ const MainLayout = () => {
     const closeSidebar = () => setIsSidebarOpen(false);
 
     const currentPage = NAV_ITEMS.find(item => item.path === location.pathname);
-    const pageTitle = currentPage?.label || 'Employee Productivity Tracker';
+    const pageTitle = currentPage?.label || 'STF38';
 
     return (
         <div className="layout-container">
@@ -49,7 +49,7 @@ const MainLayout = () => {
                 <button className="menu-btn" onClick={toggleSidebar} aria-label="Toggle menu">
                     <Menu size={22} />
                 </button>
-                <span className="mobile-logo-text">PRODUCTIVITY</span>
+                <span className="mobile-logo-text">STF38</span>
                 <div className="mobile-header-right">
                     <button
                         className="top-bar-icon-btn"

@@ -67,7 +67,7 @@ const Signup = () => {
                         <div className="signup-logo-icon">
                             <BarChart2 size={18} strokeWidth={2.5} />
                         </div>
-                        <span className="signup-logo-text">PRODUCTIVITY</span>
+                        <span className="signup-logo-text">STF38</span>
                     </div>
                     <h2 className="signup-headline">
                         Join the<br />

@@ -41,7 +41,7 @@ const Sidebar = ({ isOpen, onClose, onToggle }) => {
                 </div>
                 {isOpen && (
                     <div className="logo-wordmark">
-                        <span className="logo-name">PRODUCTIVITY</span>
+                        <span className="logo-name">STF38</span>
                         <span className="logo-sub">Enterprise Hub</span>
                     </div>
                 )}
