@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, within, waitFor } from '@testing-library/react';
+import { screen, within, waitFor, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderAt, branchFixture } from '../test/render';
 
@@ -9,9 +9,10 @@ vi.mock('../api/directory', async (orig) => ({
     getBranch: vi.fn(),
     deleteExtension: vi.fn(),
     exportBranch: vi.fn(),
+    reorderExtensions: vi.fn(),
 }));
 
-import { getBranch, deleteExtension } from '../api/directory';
+import { getBranch, deleteExtension, reorderExtensions } from '../api/directory';
 import BranchDetail from './BranchDetail';
 
 const open = (entry = '/directory/branches/7') =>
@@ -28,14 +29,20 @@ describe('BranchDetail page', () => {
         expect(getBranch).toHaveBeenCalledWith('7');
     });
 
-    it('lists each position with its ground phone extension', async () => {
+    it('lists manager first, then leadership, then staff, with extensions', async () => {
         getBranch.mockResolvedValue(branchFixture());
         open();
         const table = await screen.findByRole('table');
         const rows = within(table).getAllByRole('row').slice(1);
         expect(rows.map(r => r.textContent)).toEqual([
+            'Service Centre Manager',
             'Service Centre Manager2101',
+            'Leadership',
+            'Operations Manager2102',
+            'Customer Service Supervisor2103',
+            'Staff',
             'Forex DeskGround floor2130',
+            'Teller 12120',
         ]);
         expect(screen.getByText('Main line (265) 111 770 322')).toBeInTheDocument();
         expect(screen.getByText('Sam Okafor')).toBeInTheDocument();
@@ -122,5 +129,55 @@ describe('BranchDetail page', () => {
         getBranch.mockResolvedValue(branchFixture());
         open();
         expect(await screen.findByRole('link', { name: /All branches/ })).toHaveAttribute('href', '/directory');
+    });
+
+    describe('ordering', () => {
+        const ids = (list) => list.map(e => e.id);
+
+        it('moves a position down within its group and saves the full order', async () => {
+            const branch = branchFixture({ can_edit: true });
+            getBranch.mockResolvedValue(branch);
+            const reordered = [branch.extensions[0], branch.extensions[2], branch.extensions[1], ...branch.extensions.slice(3)];
+            reorderExtensions.mockResolvedValue(reordered);
+            open();
+            await userEvent.click(await screen.findByRole('button', { name: 'Move Operations Manager down' }));
+            expect(reorderExtensions).toHaveBeenCalledWith(7, [1, 4, 3, 2, 5]);
+            const names = within(screen.getByRole('table')).getAllByText(/Manager|Supervisor/).map(n => n.textContent);
+            expect(names).toEqual(['Service Centre Manager', 'Service Centre Manager', 'Customer Service Supervisor', 'Operations Manager']);
+            expect(ids(reordered)).toEqual([1, 4, 3, 2, 5]);
+        });
+
+        it('cannot move past the edge of a group', async () => {
+            getBranch.mockResolvedValue(branchFixture({ can_edit: true }));
+            open();
+            await screen.findByRole('table');
+            expect(screen.getByRole('button', { name: 'Move Service Centre Manager up' })).toBeDisabled();
+            expect(screen.getByRole('button', { name: 'Move Service Centre Manager down' })).toBeDisabled();
+            expect(screen.getByRole('button', { name: 'Move Operations Manager up' })).toBeDisabled();
+            expect(screen.getByRole('button', { name: 'Move Customer Service Supervisor down' })).toBeDisabled();
+            expect(screen.getByRole('button', { name: 'Move Teller 1 up' })).toBeEnabled();
+        });
+
+        it('hides the arrows while searching and for read-only users', async () => {
+            getBranch.mockResolvedValue(branchFixture({ can_edit: true }));
+            open();
+            await screen.findByRole('table');
+            await userEvent.type(screen.getByLabelText('Find a position or extension'), 'teller');
+            expect(screen.queryByRole('button', { name: /Move/ })).toBeNull();
+            cleanup();
+            getBranch.mockResolvedValue(branchFixture({ can_edit: false }));
+            open();
+            await screen.findByRole('table');
+            expect(screen.queryByRole('button', { name: /Move/ })).toBeNull();
+        });
+
+        it('reloads the saved order if the move fails', async () => {
+            getBranch.mockResolvedValue(branchFixture({ can_edit: true }));
+            reorderExtensions.mockRejectedValue({ response: { data: { error: 'nope' } } });
+            open();
+            await userEvent.click(await screen.findByRole('button', { name: 'Move Teller 1 up' }));
+            expect(await screen.findByText('nope')).toBeInTheDocument();
+            await waitFor(() => expect(getBranch).toHaveBeenCalledTimes(2));
+        });
     });
 });

@@ -14,6 +14,16 @@ export const addExtension = (id, data) =>
 export const updateExtension = (id, extId, data) =>
     axiosInstance.patch(`${branch(id)}extensions/${extId}/`, data).then(r => r.data);
 
+/** ids: every extension id of the branch, in the new order. Returns the reordered list. */
+export const reorderExtensions = (id, ids) =>
+    axiosInstance.put(`${branch(id)}extensions/order/`, { ids }).then(r => r.data);
+
+export const LEVELS = [
+    { value: 1, label: 'Service Centre Manager' },
+    { value: 2, label: 'Leadership' },
+    { value: 3, label: 'Staff' },
+];
+
 export const deleteExtension = (id, extId) =>
     axiosInstance.delete(`${branch(id)}extensions/${extId}/`);
 

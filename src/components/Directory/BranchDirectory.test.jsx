@@ -25,7 +25,7 @@ describe('BranchDirectory', () => {
         expect(await screen.findByText('Capital City Service Centre')).toBeInTheDocument();
         expect(screen.getByText('Mzuzu Service Centre')).toBeInTheDocument();
         expect(screen.getByText('Lilongwe · Central')).toBeInTheDocument();
-        expect(screen.getByText('2 extensions')).toBeInTheDocument();
+        expect(screen.getByText('5 extensions')).toBeInTheDocument();
         expect(screen.getByText('No extensions yet')).toBeInTheDocument();
         expect(screen.getByText('2 branches · you manage 1')).toBeInTheDocument();
     });

@@ -26,6 +26,12 @@ export const renderAt = (element, { path = '/', entries = ['/'], extraRoutes = n
         </ToastProvider>,
     );
 
+const LEVEL_LABEL = { 1: 'Service Centre Manager', 2: 'Leadership', 3: 'Staff' };
+export const ext = (id, position, extension, level, notes = '') => ({
+    id, position, extension, notes, level, level_label: LEVEL_LABEL[level], sort_order: id,
+    updated_by_name: null, updated_at: '2026-12-05T08:00:00Z',
+});
+
 export const branchFixture = (overrides = {}) => ({
     id: 7,
     name: 'Capital City Service Centre',
@@ -33,12 +39,16 @@ export const branchFixture = (overrides = {}) => ({
     town: 'Lilongwe',
     region: 'Central',
     main_phone: '(265) 111 770 322',
-    extension_count: 2,
+    extension_count: 5,
     last_updated: null,
     can_edit: false,
+    // API order: level (manager, leadership, staff), then the officer's arrangement.
     extensions: [
-        { id: 1, position: 'Service Centre Manager', extension: '2101', notes: '', updated_by_name: null, updated_at: '2026-12-05T08:00:00Z' },
-        { id: 2, position: 'Forex Desk', extension: '2130', notes: 'Ground floor', updated_by_name: null, updated_at: '2026-12-05T08:00:00Z' },
+        ext(1, 'Service Centre Manager', '2101', 1),
+        ext(3, 'Operations Manager', '2102', 2),
+        ext(4, 'Customer Service Supervisor', '2103', 2),
+        ext(2, 'Forex Desk', '2130', 3, 'Ground floor'),
+        ext(5, 'Teller 1', '2120', 3),
     ],
     officers: [{ user_id: 3, name: 'Sam Okafor', email: 'supervisor@demo.com', position: 'Engineering Lead' }],
     recent_imports: [],

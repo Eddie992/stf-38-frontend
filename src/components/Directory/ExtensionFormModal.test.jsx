@@ -66,4 +66,25 @@ describe('ExtensionFormModal', () => {
         expect(await screen.findByText('"Teller 1" already exists at this branch.')).toBeInTheDocument();
         expect(onClose).not.toHaveBeenCalled();
     });
+
+    it('works out the level from the title unless one is chosen', async () => {
+        addExtension.mockResolvedValue({});
+        setup();
+        expect(screen.getByLabelText('Level')).toHaveValue('');
+        await userEvent.type(screen.getByPlaceholderText('e.g. Service Centre Manager'), 'Forex Desk');
+        await userEvent.type(screen.getByPlaceholderText('e.g. 2101'), '2130');
+        await userEvent.selectOptions(screen.getByLabelText('Level'), 'Leadership');
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+        await waitFor(() => expect(addExtension).toHaveBeenCalledWith(7, { position: 'Forex Desk', extension: '2130', notes: '', level: 2 }));
+    });
+
+    it('amending shows and can change the current level', async () => {
+        updateExtension.mockResolvedValue({});
+        setup({ id: 5, position: 'Teller 1', extension: '2120', notes: '', level: 3 });
+        expect(screen.getByLabelText('Level')).toHaveValue('3');
+        expect(screen.queryByRole('option', { name: /Automatic/ })).toBeNull();
+        await userEvent.selectOptions(screen.getByLabelText('Level'), 'Leadership');
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+        await waitFor(() => expect(updateExtension).toHaveBeenCalledWith(7, 5, { position: 'Teller 1', extension: '2120', notes: '', level: 2 }));
+    });
 });

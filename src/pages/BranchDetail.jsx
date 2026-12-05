@@ -2,13 +2,14 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import {
     ArrowLeft, Phone, MapPin, Search, Plus, Upload, Download, Pencil, Trash2, Users, ShieldCheck, Building2,
+    ChevronUp, ChevronDown,
 } from 'lucide-react';
 import Button from '../components/common/Button';
 import ConfirmModal from '../components/common/ConfirmModal';
 import ExtensionFormModal from '../components/Directory/ExtensionFormModal';
 import ImportExtensionsModal from '../components/Directory/ImportExtensionsModal';
 import OfficersModal from '../components/Directory/OfficersModal';
-import { getBranch, deleteExtension, exportBranch, apiError } from '../api/directory';
+import { getBranch, deleteExtension, exportBranch, reorderExtensions, apiError, LEVELS } from '../api/directory';
 import { useToast } from '../context/ToastContext';
 import './Information.css';
 import './Directory.css';
@@ -56,6 +57,31 @@ const BranchDetail = () => {
         const list = branch?.extensions || [];
         return q ? list.filter(e => `${e.position} ${e.extension} ${e.notes}`.toLowerCase().includes(q)) : list;
     }, [branch, query]);
+
+    // Manager first, then Leadership, then Staff. The API already sends that order.
+    const groups = useMemo(
+        () => LEVELS.map(l => ({ ...l, items: rows.filter(e => e.level === l.value) })).filter(g => g.items.length),
+        [rows],
+    );
+
+    const move = async (ext, delta) => {
+        const all = branch.extensions;
+        const same = all.filter(e => e.level === ext.level);
+        const i = same.findIndex(e => e.id === ext.id);
+        const j = i + delta;
+        if (j < 0 || j >= same.length) return;
+        const swapped = [...same];
+        [swapped[i], swapped[j]] = [swapped[j], swapped[i]];
+        const next = LEVELS.flatMap(l => (l.value === ext.level ? swapped : all.filter(e => e.level === l.value)));
+        setBranch(b => ({ ...b, extensions: next }));             // instant feedback
+        try {
+            const saved = await reorderExtensions(branch.id, next.map(e => e.id));
+            setBranch(b => ({ ...b, extensions: saved }));
+        } catch (err) {
+            showToast(apiError(err, 'Could not save the new order'), 'error');
+            load();
+        }
+    };
 
     const doDelete = async () => {
         const ext = confirmDelete;
@@ -142,22 +168,37 @@ const BranchDetail = () => {
                                         {canEdit && <th aria-label="Actions" />}
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    {rows.map(e => (
-                                        <tr key={e.id}>
-                                            <td>
-                                                <div className="ext-position">{e.position}</div>
-                                                {e.notes && <div className="ext-notes">{e.notes}</div>}
-                                            </td>
-                                            <td className="mono ext-number">{e.extension}</td>
-                                            {canEdit && (
-                                                <td className="ext-row-actions">
-                                                    <button title="Amend" aria-label={`Amend ${e.position}`} onClick={() => setForm(e)}><Pencil size={14} /></button>
-                                                    <button title="Remove" aria-label={`Remove ${e.position}`} className="danger" onClick={() => setConfirmDelete(e)}><Trash2 size={14} /></button>
-                                                </td>
-                                            )}
+                                {groups.map(g => (
+                                    <tbody key={g.value} className="ext-group">
+                                        <tr className="ext-group-header">
+                                            <th colSpan={canEdit ? 3 : 2} scope="rowgroup">{g.label}</th>
                                         </tr>
-                                    ))}
+                                        {g.items.map((e, idx) => (
+                                            <tr key={e.id}>
+                                                <td>
+                                                    <div className="ext-position">{e.position}</div>
+                                                    {e.notes && <div className="ext-notes">{e.notes}</div>}
+                                                </td>
+                                                <td className="mono ext-number">{e.extension}</td>
+                                                {canEdit && (
+                                                    <td className="ext-row-actions">
+                                                        {!query && (
+                                                            <>
+                                                                <button title="Move up" aria-label={`Move ${e.position} up`}
+                                                                    disabled={idx === 0} onClick={() => move(e, -1)}><ChevronUp size={14} /></button>
+                                                                <button title="Move down" aria-label={`Move ${e.position} down`}
+                                                                    disabled={idx === g.items.length - 1} onClick={() => move(e, 1)}><ChevronDown size={14} /></button>
+                                                            </>
+                                                        )}
+                                                        <button title="Amend" aria-label={`Amend ${e.position}`} onClick={() => setForm(e)}><Pencil size={14} /></button>
+                                                        <button title="Remove" aria-label={`Remove ${e.position}`} className="danger" onClick={() => setConfirmDelete(e)}><Trash2 size={14} /></button>
+                                                    </td>
+                                                )}
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                ))}
+                                <tbody>
                                     {rows.length === 0 && (
                                         <tr><td colSpan={3} className="dir-hint">No match for "{query}".</td></tr>
                                     )}

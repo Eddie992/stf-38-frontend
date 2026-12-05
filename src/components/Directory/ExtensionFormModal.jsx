@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import Button from '../common/Button';
-import { addExtension, updateExtension, apiError } from '../../api/directory';
+import { addExtension, updateExtension, apiError, LEVELS } from '../../api/directory';
 import { useToast } from '../../context/ToastContext';
 import '../Tasks/TaskModal.css';
 
@@ -12,6 +12,7 @@ const ExtensionFormModal = ({ branch, extension, onClose, onSaved }) => {
         position: extension?.position || '',
         extension: extension?.extension || '',
         notes: extension?.notes || '',
+        level: extension?.level ? String(extension.level) : '',   // '' = work it out from the title
     });
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
@@ -24,11 +25,13 @@ const ExtensionFormModal = ({ branch, extension, onClose, onSaved }) => {
         setSaving(true);
         setError('');
         try {
-            if (editing) await updateExtension(branch.id, extension.id, form);
-            else await addExtension(branch.id, form);
+            const { level, ...rest } = form;
+            const payload = level ? { ...rest, level: Number(level) } : rest;
+            if (editing) await updateExtension(branch.id, extension.id, payload);
+            else await addExtension(branch.id, payload);
             showToast(editing ? 'Extension updated' : `Added ${form.position.trim()}`, 'success');
             onSaved();
-            if (addAnother) setForm({ position: '', extension: '', notes: '' });
+            if (addAnother) setForm({ position: '', extension: '', notes: '', level: '' });
             else onClose();
         } catch (err) {
             setError(apiError(err, 'Could not save the extension'));
@@ -59,6 +62,13 @@ const ExtensionFormModal = ({ branch, extension, onClose, onSaved }) => {
                         <label>Notes (optional)</label>
                         <input name="notes" value={form.notes} onChange={change}
                             placeholder="e.g. Officer name or floor" />
+                    </div>
+                    <div className="form-group">
+                        <label htmlFor="ext-level">Level</label>
+                        <select id="ext-level" name="level" value={form.level} onChange={change}>
+                            {!editing && <option value="">Automatic (from the position title)</option>}
+                            {LEVELS.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}
+                        </select>
                     </div>
                     {error && <p className="dir-form-error">{error}</p>}
                     <div className="modal-footer">

@@ -17,13 +17,13 @@ const branch = { id: 7, name: 'Capital City Service Centre' };
 const preview = (summary = {}, extra = {}) => ({
     dry_run: true,
     rows: [
-        { line: 5, position: 'Manager', extension: '2101', notes: '', action: 'create', previous_extension: null },
-        { line: 6, position: 'Teller', extension: '2121', notes: '', action: 'update', previous_extension: '2120' },
+        { line: 5, position: 'Manager', extension: '2101', notes: '', level: 1, level_label: 'Service Centre Manager', action: 'create', previous_extension: null },
+        { line: 6, position: 'Teller', extension: '2121', notes: '', level: 3, level_label: 'Staff', action: 'update', previous_extension: '2120' },
     ],
     removed: [],
     errors: [{ line: 7, message: '"abc" is not a valid extension for "Clerk".' }],
     warnings: ['Read sheet "Sheet1".'],
-    summary: { created: 1, updated: 1, unchanged: 0, removed: 0, skipped: 1, ...summary },
+    summary: { created: 1, updated: 1, unchanged: 0, removed: 0, skipped: 1, reordered: false, ...summary },
     ...extra,
 });
 
@@ -103,5 +103,24 @@ describe('ImportExtensionsModal', () => {
         setup();
         await userEvent.click(screen.getByRole('button', { name: /Download template/ }));
         expect(downloadTemplate).toHaveBeenCalledWith('xlsx');
+    });
+
+    it('shows each row\'s level in the preview', async () => {
+        importExtensions.mockResolvedValue(preview());
+        const { input } = setup();
+        await userEvent.upload(input, file);
+        await userEvent.click(screen.getByRole('button', { name: 'Preview' }));
+        expect(await screen.findByRole('columnheader', { name: 'Level' })).toBeInTheDocument();
+        expect(screen.getByRole('cell', { name: 'Service Centre Manager' })).toBeInTheDocument();
+        expect(screen.getByRole('cell', { name: 'Staff' })).toBeInTheDocument();
+    });
+
+    it('lets a file that only changes the order be applied', async () => {
+        importExtensions.mockResolvedValue(preview({ created: 0, updated: 0, unchanged: 2, reordered: true }));
+        const { input } = setup();
+        await userEvent.upload(input, file);
+        await userEvent.click(screen.getByRole('button', { name: 'Preview' }));
+        expect(await screen.findByText('order changed')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Apply new order' })).toBeEnabled();
     });
 });

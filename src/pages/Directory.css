@@ -359,7 +359,23 @@
     border-radius: var(--radius-sm);
 }
 
-.ext-row-actions button:hover { color: var(--primary); background: var(--outline-subtle); }
+.ext-row-actions button:hover:not(:disabled) { color: var(--primary); background: var(--outline-subtle); }
+.ext-row-actions button:disabled { opacity: 0.25; cursor: default; }
+
+.dir-ext-table tr.ext-group-header th {
+    position: static;
+    background: var(--surface-low);
+    color: var(--primary);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    padding: 0.5rem 0.875rem;
+    border-top: 1px solid var(--outline-subtle);
+}
+
+.dir-ext-table tbody.ext-group:first-of-type tr.ext-group-header th { border-top: none; }
+.dir-ext-table tr.ext-group-header:hover th { background: var(--surface-low); }
+
+.level-cell { font-size: 0.72rem; color: var(--on-surface-muted); white-space: nowrap; }
 .ext-row-actions button.danger:hover { color: var(--danger); }
 
 .branch-detail-footer {

@@ -59,6 +59,9 @@ const ImportExtensionsModal = ({ branch, onClose, onImported }) => {
 
     const s = preview?.summary;
     const changes = s ? s.created + s.updated + s.removed : 0;
+    const confirmLabel = changes > 0
+        ? `Confirm ${changes} change${changes === 1 ? '' : 's'}`
+        : s?.reordered ? 'Apply new order' : 'Nothing to change';
 
     return (
         <div className="modal-overlay nested" onClick={onClose}>
@@ -94,7 +97,9 @@ const ImportExtensionsModal = ({ branch, onClose, onImported }) => {
                             <p className="dir-hint">
                                 The file needs a <b>Position</b> column and an <b>Extension</b> column
                                 (names like "Designation" or "Ext No." also work).
-                                A <b>Branch</b> column is optional; rows for other branches are ignored.{' '}
+                                Positions are listed Service Centre Manager first, then Leadership, then Staff,
+                                keeping your file's order inside each group. Optional columns: <b>Level</b>{' '}
+                                (to set the group yourself) and <b>Branch</b> (rows for other branches are ignored).{' '}
                                 <button type="button" className="dir-link" onClick={() => downloadTemplate('xlsx')}>
                                     <Download size={12} /> Download template
                                 </button>
@@ -123,6 +128,7 @@ const ImportExtensionsModal = ({ branch, onClose, onImported }) => {
                                 <span className="pill gray">{s.unchanged} same</span>
                                 {s.removed > 0 && <span className="pill red">{s.removed} removed</span>}
                                 {s.skipped > 0 && <span className="pill yellow">{s.skipped} skipped</span>}
+                                {s.reordered && <span className="pill blue">order changed</span>}
                             </div>
 
                             {(preview.errors.length > 0 || preview.warnings.length > 0) && (
@@ -141,7 +147,7 @@ const ImportExtensionsModal = ({ branch, onClose, onImported }) => {
                             <div className="dir-preview-table">
                                 <table>
                                     <thead>
-                                        <tr><th>Position</th><th>Extension</th><th></th></tr>
+                                        <tr><th>Position</th><th>Extension</th><th>Level</th><th></th></tr>
                                     </thead>
                                     <tbody>
                                         {preview.rows.map(r => (
@@ -152,6 +158,7 @@ const ImportExtensionsModal = ({ branch, onClose, onImported }) => {
                                                         <s>{r.previous_extension}</s>
                                                     )} {r.extension}
                                                 </td>
+                                                <td className="level-cell">{r.level_label}</td>
                                                 <td><span className={`tag ${r.action}`}>{ACTION_LABEL[r.action]}</span></td>
                                             </tr>
                                         ))}
@@ -159,6 +166,7 @@ const ImportExtensionsModal = ({ branch, onClose, onImported }) => {
                                             <tr key={`rm-${r.position}`} className="removed">
                                                 <td>{r.position}</td>
                                                 <td className="mono">{r.extension}</td>
+                                                <td />
                                                 <td><span className="tag removed">Removed</span></td>
                                             </tr>
                                         ))}
@@ -174,8 +182,8 @@ const ImportExtensionsModal = ({ branch, onClose, onImported }) => {
                         {preview ? (
                             <>
                                 <Button variant="ghost" onClick={() => setPreview(null)} disabled={busy}>Back</Button>
-                                <Button variant="black" onClick={commit} disabled={busy || changes === 0}>
-                                    {busy ? 'Saving...' : changes === 0 ? 'Nothing to change' : `Confirm ${changes} change${changes === 1 ? '' : 's'}`}
+                                <Button variant="black" onClick={commit} disabled={busy || (changes === 0 && !s.reordered)}>
+                                    {busy ? 'Saving...' : confirmLabel}
                                 </Button>
                             </>
                         ) : (
