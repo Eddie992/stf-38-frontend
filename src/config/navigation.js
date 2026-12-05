@@ -33,3 +33,7 @@ export const NAV_ITEMS = [
         icon: Settings,
     },
 ];
+
+/** Nav item for a URL, including sub-pages (/directory/branches/2 -> Directory). */
+export const findNavItem = (pathname) =>
+    NAV_ITEMS.find(item => pathname === item.path || pathname.startsWith(`${item.path}/`));

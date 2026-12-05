@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Search, RefreshCw } from 'lucide-react';
 import BranchCard from './BranchCard';
-import BranchDetailModal from './BranchDetailModal';
 import { getBranches, apiError } from '../../api/directory';
 import { useToast } from '../../context/ToastContext';
 
@@ -9,26 +9,39 @@ const REGIONS = ['All', 'Northern', 'Central', 'Southern'];
 
 const BranchDirectory = () => {
     const { showToast } = useToast();
+    // Search and region live in the URL so Back from a branch page restores them.
+    const [params, setParams] = useSearchParams();
+    const [query, setQuery] = useState(params.get('q') || '');
+    const region = REGIONS.includes(params.get('region')) ? params.get('region') : 'All';
     const [branches, setBranches] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [query, setQuery] = useState('');
-    const [region, setRegion] = useState('All');
-    const [openId, setOpenId] = useState(null);
+
+    const updateParams = useCallback((changes) => {
+        setParams(prev => {
+            const next = new URLSearchParams(prev);
+            Object.entries(changes).forEach(([k, v]) => (v ? next.set(k, v) : next.delete(k)));
+            return next;
+        }, { replace: true });
+    }, [setParams]);
 
     const load = useCallback(() => {
-        const params = {};
-        if (query.trim()) params.q = query.trim();
-        if (region !== 'All') params.region = region;
-        return getBranches(params)
+        const q = query.trim();
+        const apiParams = {};
+        if (q) apiParams.q = q;
+        if (region !== 'All') apiParams.region = region;
+        return getBranches(apiParams)
             .then(setBranches)
             .catch(err => showToast(apiError(err, 'Could not load branches'), 'error'))
             .finally(() => setLoading(false));
     }, [query, region, showToast]);
 
     useEffect(() => {
-        const t = setTimeout(load, 200);  // debounce typing
+        const t = setTimeout(() => {
+            updateParams({ q: query.trim() || null });
+            load();
+        }, 200);  // debounce typing
         return () => clearTimeout(t);
-    }, [load]);
+    }, [load, query, updateParams]);
 
     const mine = branches.filter(b => b.can_edit).length;
 
@@ -44,15 +57,16 @@ const BranchDirectory = () => {
                         aria-label="Search branches"
                     />
                 </div>
-                <div className="dir-chips" role="tablist" aria-label="Region">
+                <div className="dir-chips" role="group" aria-label="Region">
                     {REGIONS.map(r => (
-                        <button key={r} type="button" className={`dir-chip${region === r ? ' active' : ''}`}
-                            onClick={() => setRegion(r)}>
+                        <button key={r} type="button" aria-pressed={region === r}
+                            className={`dir-chip${region === r ? ' active' : ''}`}
+                            onClick={() => updateParams({ region: r === 'All' ? null : r })}>
                             {r}
                         </button>
                     ))}
                 </div>
-                <button className="card-refresh-btn" onClick={load} title="Refresh"><RefreshCw size={14} /></button>
+                <button className="card-refresh-btn" onClick={load} title="Refresh" aria-label="Refresh"><RefreshCw size={14} /></button>
             </div>
 
             <p className="dir-count">
@@ -64,12 +78,8 @@ const BranchDirectory = () => {
                 <div className="dir-empty"><p>No branches match "{query}".</p></div>
             ) : (
                 <div className="branch-grid">
-                    {branches.map(b => <BranchCard key={b.id} branch={b} onOpen={(br) => setOpenId(br.id)} />)}
+                    {branches.map(b => <BranchCard key={b.id} branch={b} from={params.toString()} />)}
                 </div>
-            )}
-
-            {openId && (
-                <BranchDetailModal branchId={openId} onClose={() => setOpenId(null)} onChanged={load} />
             )}
         </div>
     );

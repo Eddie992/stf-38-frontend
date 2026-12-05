@@ -4,7 +4,7 @@ import { Menu, Sun, Moon, Bell, HelpCircle, LogOut, User } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../hooks/useAuth';
-import { NAV_ITEMS } from '../config/navigation';
+import { findNavItem } from '../config/navigation';
 import './MainLayout.css';
 
 const MOBILE_BREAKPOINT = 768;
@@ -39,7 +39,7 @@ const MainLayout = () => {
     const toggleSidebar = () => setIsSidebarOpen(prev => !prev);
     const closeSidebar = () => setIsSidebarOpen(false);
 
-    const currentPage = NAV_ITEMS.find(item => item.path === location.pathname);
+    const currentPage = findNavItem(location.pathname);
     const pageTitle = currentPage?.label || 'STF38';
 
     return (

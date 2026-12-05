@@ -87,3 +87,15 @@ npm run build
 ## 📝 License
 
 © 2025 STF38. All rights reserved.
+
+## Tests
+
+```bash
+npm test            # Vitest + React Testing Library, runs in ~5s
+npm run test:watch
+npm run coverage    # coverage for the Directory feature
+```
+
+Tests live next to the code (`*.test.jsx`). `src/test/render.jsx` renders a
+component inside the app's real router and toast providers; API calls are
+mocked per test with `vi.mock('../api/directory')`.
