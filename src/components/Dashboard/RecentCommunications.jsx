@@ -64,7 +64,7 @@ const RecentCommunications = () => {
                     My Department
                 </button>
                 <div className="tasks-tab-actions">
-                    <Link to="/information" className="tasks-view-all">View all</Link>
+                    <Link to="/directory?tab=announcements" className="tasks-view-all">View all</Link>
                     <button
                         className={`card-refresh-btn${refreshing ? ' spinning' : ''}`}
                         onClick={() => fetchComms(true)}

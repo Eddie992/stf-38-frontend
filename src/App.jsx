@@ -15,7 +15,7 @@ import Settings from './pages/Settings';
 import Onboarding from './pages/Onboarding';
 import PendingApproval from './pages/PendingApproval';
 import TeamManagement from './pages/TeamManagement';
-import Information from './pages/Information';
+import Directory from './pages/Directory';
 
 // Guard for protected routes (Dashboard, etc.)
 const ProtectedRoute = ({ children }) => {
@@ -102,7 +102,9 @@ function App() {
                 <Route path="/tasks" element={<Tasks />} />
                 <Route path="/settings" element={<Settings />} />
                 <Route path="/team-management" element={<TeamManagement />} />
-                <Route path="/information" element={<Information />} />
+                <Route path="/directory" element={<Directory />} />
+                {/* Old links and bookmarks */}
+                <Route path="/information" element={<Navigate to="/directory" replace />} />
 
                 {/* Default redirect to dashboard */}
                 <Route path="/" element={<Navigate to="/dashboard" replace />} />
