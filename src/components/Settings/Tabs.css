@@ -1,1 +1,12 @@
-/* Tabs styles are defined in Settings.css — this file intentionally left minimal */
+/* Tab buttons use the app-wide `.tasks-tab` underline style (Dashboard.css). */
+.settings-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--outline-subtle);
+    margin-top: -0.5rem;
+    overflow-x: auto;
+}
+
+.settings-tabs .tasks-tab:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+}

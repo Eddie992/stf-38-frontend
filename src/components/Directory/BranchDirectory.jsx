@@ -57,10 +57,10 @@ const BranchDirectory = () => {
                         aria-label="Search branches"
                     />
                 </div>
-                <div className="dir-chips" role="group" aria-label="Region">
+                <div className="q-segmented" role="group" aria-label="Region">
                     {REGIONS.map(r => (
                         <button key={r} type="button" aria-pressed={region === r}
-                            className={`dir-chip${region === r ? ' active' : ''}`}
+                            className="q-segment"
                             onClick={() => updateParams({ region: r === 'All' ? null : r })}>
                             {r}
                         </button>

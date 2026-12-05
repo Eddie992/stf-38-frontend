@@ -18,7 +18,8 @@ const Button = ({
     block = false,
     disabled = false,
     type = 'button',
-    className = ''
+    className = '',
+    ...rest            // title, aria-label, data-* etc. reach the <button>
 }) => {
     return (
         <button
@@ -26,6 +27,7 @@ const Button = ({
             className={`common-btn btn-${variant} btn-${size} ${block ? 'btn-block' : ''} ${className}`}
             onClick={onClick}
             disabled={disabled}
+            {...rest}
         >
             {icon && <span className="btn-icon">{icon}</span>}
             {children}

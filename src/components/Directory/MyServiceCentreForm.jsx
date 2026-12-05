@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Building2 } from 'lucide-react';
 import Button from '../common/Button';
 import ServiceCentreSelect from './ServiceCentreSelect';
 import { setMyServiceCentre, apiError } from '../../api/directory';
@@ -30,10 +29,7 @@ const MyServiceCentreForm = () => {
 
     return (
         <form onSubmit={save} className="settings-service-centre">
-            <h2 className="settings-section-title">
-                <Building2 size={16} />
-                Service Centre
-            </h2>
+            <h2 className="q-panel-title settings-section-title">Service centre</h2>
             <div className="form-group">
                 <label htmlFor="settings-service-centre">Where you work</label>
                 <ServiceCentreSelect id="settings-service-centre" value={value}
@@ -41,7 +37,7 @@ const MyServiceCentreForm = () => {
                 <small className="dir-hint">You will see company-wide announcements and this centre's announcements.</small>
             </div>
             <div className="form-actions">
-                <Button variant="primary" type="submit" disabled={saving || !value || value === current}>
+                <Button variant="black" size="sm" type="submit" disabled={saving || !value || value === current}>
                     {saving ? 'Saving...' : 'Save Service Centre'}
                 </Button>
             </div>

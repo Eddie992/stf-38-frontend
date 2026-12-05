@@ -1,13 +1,17 @@
 import React from 'react';
 import './Tabs.css';
 
-const Tabs = ({ tabs, activeTab, onChange }) => {
+/** Page-level underline tabs (same look as Directory's tabs: the shared `.tasks-tab` style). */
+const Tabs = ({ tabs, activeTab, onChange, label = 'Sections' }) => {
     return (
-        <div className="tabs">
+        <div className="settings-tabs" role="tablist" aria-label={label}>
             {tabs.map((tab) => (
                 <button
                     key={tab.id}
-                    className={`tab ${activeTab === tab.id ? 'active' : ''}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === tab.id}
+                    className={`tasks-tab${activeTab === tab.id ? ' active' : ''}`}
                     onClick={() => onChange(tab.id)}
                 >
                     {tab.label}

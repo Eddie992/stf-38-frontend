@@ -1,432 +1,278 @@
 /* ============================================================
-   LOGIN PAGE — always dark regardless of system theme
+   AUTH SCREENS (Quiet UI): Login, Signup, Onboarding.
+   Shared layout + form styles. Every class is prefixed `auth-`
+   so nothing here leaks into the signed-in app.
+   Spec: docs/DESIGN.md. Tokens only, so dark + light both work.
    ============================================================ */
-.login-container {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+
+.auth-page {
     min-height: 100vh;
-    background-color: #0e0e0e;
-}
-
-/* ── KEYFRAMES ───────────────────────────────────────────── */
-@keyframes float-card {
-    0%, 100% { transform: translateY(0px); }
-    50%       { transform: translateY(-9px); }
-}
-
-@keyframes mobile-bg-shift {
-    0%   { background-position: 0% 50%; }
-    50%  { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-}
-
-@keyframes login-card-enter {
-    from { opacity: 0; transform: translateY(24px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
-
-/* ── MOBILE HEADER (hidden on desktop) ───────────────────── */
-.login-mobile-header {
-    display: none;
-}
-
-/* ── LEFT PANEL ─────────────────────────────────────────── */
-.login-left {
-    background-color: #0a0a0a;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    overflow: hidden;
-    padding: 3rem;
-}
-
-/* ── FLOATING STAT CARDS ─────────────────────────────────── */
-.login-stat-card {
-    position: absolute;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    pointer-events: none;
-    animation: float-card 4.5s ease-in-out infinite;
-}
-
-.login-stat-card--1 {
-    top: 11%;
-    right: 7%;
-    animation-delay: 0s;
-}
-
-.login-stat-card--2 {
-    bottom: 18%;
-    left: 5%;
-    animation-delay: -1.6s;
-}
-
-.login-stat-card--3 {
-    top: 56%;
-    right: 9%;
-    animation-delay: -3.1s;
-}
-
-.login-stat-value {
-    font-family: 'Manrope', sans-serif;
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.75);
-    line-height: 1;
-}
-
-.login-stat-value span {
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: rgba(255, 255, 255, 0.35);
-}
-
-.login-stat-label {
+    min-height: 100dvh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    background: var(--bg);
+    color: var(--on-surface);
     font-family: 'Inter', sans-serif;
-    font-size: 0.67rem;
-    color: rgba(255, 255, 255, 0.28);
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
 }
 
-.login-brand {
-    position: relative;
-    z-index: 2;
+/* ---------- Brand panel (left) ---------- */
+.auth-aside {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    justify-content: space-between;
     gap: 2rem;
-    max-width: 380px;
+    padding: 2.5rem 3rem;
+    background: var(--surface-low);
+    border-right: 1px solid var(--outline-subtle);
+    min-width: 0;
 }
 
-.login-logo {
-    display: flex;
+.auth-logo {
+    display: inline-flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.6rem;
+    color: var(--on-surface);
 }
 
-.login-logo-icon {
-    width: 36px;
-    height: 36px;
-    background: linear-gradient(135deg, #60a5fa, #3b82f6);
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #000;
-}
-
-.login-logo-text {
-    font-family: 'Manrope', sans-serif;
-    font-size: 0.875rem;
-    font-weight: 800;
-    color: #ffffff;
-    letter-spacing: 0.08em;
-}
-
-.login-headline {
-    font-family: 'Manrope', sans-serif;
-    font-size: 2.5rem;
-    font-weight: 800;
-    color: #ffffff;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-    margin: 0;
-}
-
-.login-headline span {
-    color: #60a5fa;
-}
-
-.login-tagline {
-    font-family: 'Inter', sans-serif;
-    font-size: 0.9rem;
-    color: rgba(255,255,255,0.4);
-    line-height: 1.6;
-    margin: 0;
-}
-
-/* ── RIGHT PANEL ─────────────────────────────────────────── */
-.login-right {
-    display: flex;
+.auth-logo-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-highest);
+    color: var(--on-surface);
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    background-color: #131313;
-    padding: 2rem;
+    flex-shrink: 0;
 }
 
-.login-form-container {
-    width: 100%;
-    max-width: 380px;
-    background-color: #1a1a1a;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 1.25rem;
-    padding: 2.25rem 2rem;
-    box-shadow:
-        0 0 0 1px rgba(96, 165, 250, 0.04),
-        0 8px 24px rgba(0, 0, 0, 0.5),
-        0 32px 64px rgba(0, 0, 0, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-
-.login-form-container h1 {
+.auth-logo-text {
     font-family: 'Manrope', sans-serif;
-    font-size: 1.75rem;
-    font-weight: 400;
-    color: #ffffff;
-    margin: 0 0 0.375rem;
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.auth-brand { max-width: 26rem; }
+
+.auth-headline {
+    font-family: 'Manrope', sans-serif;
+    font-size: clamp(2.25rem, 4vw, 3.25rem);
+    font-weight: 800;
+    line-height: 1.08;
     letter-spacing: -0.02em;
+    color: var(--on-surface);
+    margin: 0 0 1rem;
 }
 
-.subtitle {
-    color: rgba(255,255,255,0.4);
-    font-size: 0.875rem;
-    margin-bottom: 2rem;
-    line-height: 1.5;
+/* The one subtle accent: second line steps back to muted. */
+.auth-headline span { color: var(--on-surface-muted); }
+
+.auth-tagline {
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--on-surface-muted);
+    margin: 0;
 }
 
-/* ── MESSAGES ──────────────────────────────────────────────── */
-.error-message {
-    background-color: rgba(248, 113, 113, 0.1);
-    color: #f87171;
-    padding: 0.75rem 1rem;
-    border-radius: 0.75rem;
-    margin-bottom: 1.25rem;
-    font-size: 0.82rem;
-    border: 1px solid rgba(248, 113, 113, 0.2);
+.auth-aside-foot {
+    font-size: 0.75rem;
+    color: var(--on-surface-muted);
+    margin: 0;
 }
 
-.success-message {
-    background-color: rgba(74, 222, 128, 0.1);
-    color: #4ade80;
-    padding: 0.75rem 1rem;
-    border-radius: 0.75rem;
-    margin-bottom: 1.25rem;
-    font-size: 0.82rem;
-    border: 1px solid rgba(74, 222, 128, 0.2);
+/* ---------- Form side (right) ---------- */
+.auth-main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 2.5rem 1.5rem;
+    min-width: 0;
 }
 
-/* ── FORM INPUTS ─────────────────────────────────────────── */
-.login-form-container .form-group {
-    margin-bottom: 1.125rem;
-}
+/* Compact brand shown above the card on small screens only. */
+.auth-compact-brand { display: none; }
 
-.login-form-container .form-group label {
-    display: block;
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: rgba(255,255,255,0.45);
-    margin-bottom: 0.375rem;
-}
-
-.login-form-container input {
+.auth-card {
     width: 100%;
-    background-color: #000000;
-    border: 1px solid rgba(72, 72, 71, 0.5);
-    border-radius: 0.75rem;
-    color: #ffffff;
+    max-width: 400px;
+    background: var(--surface);
+    border: 1px solid var(--outline-subtle);
+    border-radius: var(--radius-xl);
+    padding: 2rem;
+    min-width: 0;
+}
+
+.auth-card h1 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--on-surface);
+    margin: 0;
+}
+
+.auth-card-sub {
+    font-size: 0.85rem;
+    color: var(--on-surface-muted);
+    margin: 0.3rem 0 1.5rem;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* ---------- Fields (same look as TaskModal .form-group, sentence-case labels) ---------- */
+.auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.auth-field label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--on-surface-muted);
+}
+
+.auth-field .auth-required { color: var(--on-surface-muted); }
+
+.auth-field input,
+.auth-field select {
+    width: 100%;
+    min-width: 0;
+    background-color: var(--surface-lowest);
+    border: 1px solid var(--outline-subtle);
+    border-radius: var(--radius-md);
+    color: var(--on-surface);
     font-family: 'Inter', sans-serif;
     font-size: 0.875rem;
-    padding: 0.7rem 1rem;
+    padding: 0.6rem 0.875rem;
     outline: none;
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.login-form-container input::placeholder {
-    color: rgba(255,255,255,0.2);
+.auth-field input::placeholder { color: var(--on-surface-muted); opacity: 0.6; }
+
+.auth-field input:focus,
+.auth-field select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
 }
 
-.login-form-container input:focus {
-    border-color: rgba(96, 165, 250, 0.5);
-    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.08);
+.auth-field select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    padding-right: 2.5rem;
+    cursor: pointer;
 }
 
-/* ── PRIMARY BUTTON ──────────────────────────────────────── */
-.btn-primary-auth {
+.auth-field select:disabled { opacity: 0.6; cursor: default; }
+
+/* Light theme: white date picker icon etc. follow the scheme */
+[data-theme='light'] .auth-field input,
+[data-theme='light'] .auth-field select { color-scheme: light; }
+:root:not([data-theme='light']) .auth-field input,
+:root:not([data-theme='light']) .auth-field select { color-scheme: dark; }
+
+/* ---------- Primary action (THE action of the page: solid blue, no gradient) ---------- */
+.auth-submit {
     width: 100%;
     margin-top: 0.5rem;
-    margin-bottom: 1.25rem;
-    padding: 0.75rem 1.5rem;
-    background: linear-gradient(135deg, #60a5fa, #3b82f6);
-    color: #ffffff;
-    font-family: 'Manrope', sans-serif;
-    font-size: 0.875rem;
-    font-weight: 700;
+    padding: 0.75rem 1rem;
+    background: var(--primary-container);
+    color: var(--on-primary);
     border: none;
-    border-radius: 0.75rem;
-    cursor: pointer;
-    transition: opacity 0.2s, transform 0.1s;
-}
-
-.btn-primary-auth:hover:not(:disabled) {
-    opacity: 0.9;
-    transform: translateY(-1px);
-}
-
-.btn-primary-auth:active {
-    transform: translateY(0);
-}
-
-.btn-primary-auth:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-/* ── LINKS ─────────────────────────────────────────────────── */
-.forgot-link {
-    display: block;
-    text-align: center;
-    color: rgba(255,255,255,0.35);
-    text-decoration: none;
-    font-size: 0.8rem;
-    margin-bottom: 1rem;
-    transition: color 0.2s;
-}
-
-.forgot-link:hover {
-    color: rgba(255,255,255,0.7);
-}
-
-.signup-link {
-    text-align: center;
-    color: rgba(255,255,255,0.35);
-    font-size: 0.82rem;
-    margin-top: 0.5rem;
-}
-
-.signup-link a {
-    color: #60a5fa;
-    text-decoration: none;
+    border-radius: var(--radius-md);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
     font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s;
 }
 
-.signup-link a:hover {
-    text-decoration: underline;
+.auth-submit:hover:not(:disabled) { background: var(--primary-dim); }
+.auth-submit:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.auth-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* ---------- Secondary links ---------- */
+.auth-links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.25rem;
+    font-size: 0.82rem;
+    color: var(--on-surface-muted);
+    text-align: center;
 }
 
-/* ── RESPONSIVE ─────────────────────────────────────────── */
-@media (max-width: 768px) {
-    /* Full-screen blue gradient background */
-    .login-container {
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        min-height: 100vh;
-        background: linear-gradient(160deg, #0d1f38 0%, #1a3a6e 40%, #0d2550 70%, #0a0f1e 100%);
+.auth-links p { margin: 0; }
+
+.auth-links a {
+    color: var(--on-surface);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-links a.auth-muted-link { color: var(--on-surface-muted); font-weight: 500; }
+
+.auth-links a:hover { text-decoration: underline; }
+.auth-links a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 2px; }
+
+/* ---------- Messages: dot + plain text, no coloured box ---------- */
+.auth-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.7rem 0.9rem;
+    margin-bottom: 1.25rem;
+    background: var(--surface-low);
+    border: 1px solid var(--outline-subtle);
+    border-radius: var(--radius-md);
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--on-surface);
+}
+
+.auth-message-dot {
+    width: 8px;
+    height: 8px;
+    margin-top: 0.35rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--danger);
+}
+
+.auth-message--success .auth-message-dot { background: var(--success); }
+
+/* ---------- Small screens: single centred card ---------- */
+@media (max-width: 860px) {
+    .auth-page { grid-template-columns: minmax(0, 1fr); }
+
+    .auth-aside { display: none; }
+
+    .auth-main {
+        justify-content: flex-start;
+        padding: 2rem 1rem;
     }
 
-    .login-left {
-        display: none;
-    }
-
-    /* Branding floats on the blue background at the top */
-    .login-mobile-header {
+    .auth-compact-brand {
         display: flex;
         flex-direction: column;
         align-items: center;
+        gap: 0.5rem;
         text-align: center;
-        padding: 3.5rem 1.5rem 2rem;
-        gap: 0.75rem;
-        flex: 1;
-        justify-content: center;
+        max-width: 400px;
     }
 
-    .login-mobile-header .login-brand {
-        position: static;
-        transform: none;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 0.625rem;
-    }
+    .auth-compact-brand .auth-tagline { font-size: 0.85rem; }
 
-    .login-mobile-header .login-headline {
-        font-size: 1.75rem;
-        color: #fff;
-    }
-
-    .login-mobile-header .login-tagline {
-        font-size: 0.8rem;
-        opacity: 0.65;
-        max-width: 260px;
-        line-height: 1.5;
-    }
-
-    /* Hide stat cards on mobile — keep layout clean */
-    .login-mobile-stats {
-        display: none;
-    }
-
-    /* Form floats on the blue background — no dark card */
-    .login-right {
-        min-height: auto;
-        background: transparent;
-        padding: 0 1.5rem 3rem;
-        animation: login-card-enter 0.5s ease-out both;
-        animation-delay: 0.1s;
-    }
-
-    .login-right .login-form-container {
-        background: transparent;
-        border: none;
-        box-shadow: none;
-        max-width: 100%;
-        padding: 0;
-    }
-
-    /* White text on blue background */
-    .login-right .login-form-container h1 {
-        color: #ffffff;
-    }
-
-    .login-right .subtitle {
-        color: rgba(255, 255, 255, 0.6);
-    }
-
-    .login-right .login-form-container .form-group label {
-        color: rgba(255, 255, 255, 0.75);
-    }
-
-    /* Transparent inputs with white borders */
-    .login-right .login-form-container input {
-        background: rgba(255, 255, 255, 0.1);
-        border: 1px solid rgba(255, 255, 255, 0.35);
-        color: #ffffff;
-    }
-
-    .login-right .login-form-container input:focus {
-        border-color: rgba(255, 255, 255, 0.75);
-        background: rgba(255, 255, 255, 0.15);
-        box-shadow: none;
-    }
-
-    .login-right .login-form-container input::placeholder {
-        color: rgba(255, 255, 255, 0.3);
-    }
-
-    /* Keep error/success messages readable */
-    .login-right .error-message {
-        background: rgba(248, 113, 113, 0.15);
-        border-color: rgba(248, 113, 113, 0.4);
-    }
-
-    .login-right .success-message {
-        background: rgba(74, 222, 128, 0.15);
-        border-color: rgba(74, 222, 128, 0.4);
-    }
-
-    /* Forgot password link */
-    .login-right .forgot-link,
-    .login-right .signup-link {
-        color: rgba(255, 255, 255, 0.55);
-    }
-
-    .login-right .signup-link a {
-        color: #93c5fd;
-    }
+    .auth-card { padding: 1.5rem 1.25rem; }
 }

@@ -1,10 +1,21 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { BarChart2 } from 'lucide-react';
 import axiosInstance from '../api/axios';
 import { API_ENDPOINTS } from '../utils/constants';
-import { useMouseGlow } from '../hooks/useMouseGlow';
+import './Login.css';
 import './Signup.css';
+
+const TAGLINE = 'Time, tasks and directory for NBM service centres.';
+
+const Logo = () => (
+    <div className="auth-logo">
+        <span className="auth-logo-icon" aria-hidden="true">
+            <BarChart2 size={18} strokeWidth={2.5} />
+        </span>
+        <span className="auth-logo-text">STF38</span>
+    </div>
+);
 
 const Signup = () => {
     const [formData, setFormData] = useState({
@@ -17,9 +28,6 @@ const Signup = () => {
     const [error, setError] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
     const navigate = useNavigate();
-
-    const panelRef = useRef(null);
-    useMouseGlow(panelRef);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -59,55 +67,58 @@ const Signup = () => {
     };
 
     return (
-        <div className="signup-container">
-            {/* LEFT — Branding panel */}
-            <div className="signup-left" ref={panelRef}>
-                <div className="signup-brand">
-                    <div className="signup-logo">
-                        <div className="signup-logo-icon">
-                            <BarChart2 size={18} strokeWidth={2.5} />
-                        </div>
-                        <span className="signup-logo-text">STF38</span>
-                    </div>
-                    <h2 className="signup-headline">
+        <div className="auth-page">
+            <aside className="auth-aside">
+                <Logo />
+                <div className="auth-brand">
+                    <h2 className="auth-headline">
                         Join the<br />
                         <span>team today.</span>
                     </h2>
-                    <p className="signup-tagline">
-                        Create your account to start tracking time,
-                        managing tasks, and collaborating with your team.
-                    </p>
+                    <p className="auth-tagline">{TAGLINE}</p>
                 </div>
-            </div>
+                <p className="auth-aside-foot">Internal staff hub</p>
+            </aside>
 
-            {/* RIGHT — Form panel */}
-            <div className="signup-right">
-                <div className="signup-form-container">
-                    <h1>Create Account</h1>
-                    <p className="subtitle">Fill in your details to get started.</p>
+            <main className="auth-main">
+                <div className="auth-compact-brand">
+                    <Logo />
+                    <p className="auth-tagline">{TAGLINE}</p>
+                </div>
 
-                    {error && <div className="error-message">{error}</div>}
+                <section className="auth-card" aria-labelledby="signup-title">
+                    <h1 id="signup-title">Create Account</h1>
+                    <p className="auth-card-sub">Fill in your details to get started.</p>
 
-                    <form onSubmit={handleSubmit}>
-                        <div className="form-row">
-                            <div className="form-group">
+                    {error && (
+                        <div className="auth-message" role="alert">
+                            <span className="auth-message-dot" aria-hidden="true" />
+                            <span>{error}</span>
+                        </div>
+                    )}
+
+                    <form className="auth-form" onSubmit={handleSubmit}>
+                        <div className="auth-row">
+                            <div className="auth-field">
                                 <label htmlFor="first_name">First Name</label>
                                 <input
                                     id="first_name"
                                     name="first_name"
                                     type="text"
+                                    autoComplete="given-name"
                                     placeholder="John"
                                     value={formData.first_name}
                                     onChange={handleChange}
                                     required
                                 />
                             </div>
-                            <div className="form-group">
+                            <div className="auth-field">
                                 <label htmlFor="last_name">Last Name</label>
                                 <input
                                     id="last_name"
                                     name="last_name"
                                     type="text"
+                                    autoComplete="family-name"
                                     placeholder="Doe"
                                     value={formData.last_name}
                                     onChange={handleChange}
@@ -116,12 +127,13 @@ const Signup = () => {
                             </div>
                         </div>
 
-                        <div className="form-group">
+                        <div className="auth-field">
                             <label htmlFor="email">Email Address</label>
                             <input
                                 id="email"
                                 name="email"
                                 type="email"
+                                autoComplete="email"
                                 placeholder="name@company.com"
                                 value={formData.email}
                                 onChange={handleChange}
@@ -129,12 +141,13 @@ const Signup = () => {
                             />
                         </div>
 
-                        <div className="form-group">
+                        <div className="auth-field">
                             <label htmlFor="password">Password</label>
                             <input
                                 id="password"
                                 name="password"
                                 type="password"
+                                autoComplete="new-password"
                                 placeholder="••••••••"
                                 value={formData.password}
                                 onChange={handleChange}
@@ -143,12 +156,13 @@ const Signup = () => {
                             />
                         </div>
 
-                        <div className="form-group">
+                        <div className="auth-field">
                             <label htmlFor="password2">Confirm Password</label>
                             <input
                                 id="password2"
                                 name="password2"
                                 type="password"
+                                autoComplete="new-password"
                                 placeholder="••••••••"
                                 value={formData.password2}
                                 onChange={handleChange}
@@ -157,20 +171,18 @@ const Signup = () => {
                             />
                         </div>
 
-                        <button
-                            type="submit"
-                            className="btn-primary-auth"
-                            disabled={isLoading}
-                        >
+                        <button type="submit" className="auth-submit" disabled={isLoading}>
                             {isLoading ? 'Creating Account...' : 'Create Account'}
                         </button>
 
-                        <p className="signin-link">
-                            Already have an account? <Link to="/login">Sign In</Link>
-                        </p>
+                        <div className="auth-links">
+                            <p>
+                                Already have an account? <Link to="/login">Sign In</Link>
+                            </p>
+                        </div>
                     </form>
-                </div>
-            </div>
+                </section>
+            </main>
         </div>
     );
 };

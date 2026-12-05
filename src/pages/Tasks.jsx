@@ -6,23 +6,19 @@ import './Tasks.css';
 
 const Tasks = () => {
     const { isSupervisor } = useAuth();
+    const supervisor = isSupervisor();
 
     return (
-        <div className="tasks-page">
-            <div className="tasks-page-header">
-                {isSupervisor() ? (
-                    <>
-                        <h1>Task Management</h1>
-                        <p>Assign tasks to your team and track your own work.</p>
-                    </>
-                ) : (
-                    <>
-                        <h1>My Tasks</h1>
-                        <p>View tasks assigned by your supervisor and manage your personal to-do list.</p>
-                    </>
-                )}
-            </div>
-            {isSupervisor() ? <SupervisorTasksView /> : <EmployeeTasksView />}
+        <div className="q-page tasks-page">
+            <header className="q-page-header">
+                <h1>Tasks</h1>
+                <p>
+                    {supervisor
+                        ? 'Assign work to your team and keep track of your own.'
+                        : 'Work from your supervisor and your own to-do list.'}
+                </p>
+            </header>
+            {supervisor ? <SupervisorTasksView /> : <EmployeeTasksView />}
         </div>
     );
 };

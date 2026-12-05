@@ -1,89 +1,14 @@
 import React, { useState, useCallback, useEffect } from 'react';
-import { RefreshCw, Users } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import Button from '../common/Button';
-import Badge from '../common/Badge';
-import TaskDetailModal from './TaskDetailModal';
 import AssignTaskModal from './AssignTaskModal';
 import AddTaskModal from './AddTaskModal';
 import TaskItem from './TaskItem';
+import { RefreshButton, TaskRows, TaskSegments } from './TaskPanelParts';
 import { getAssignedByMe, getMyTasks, archiveTask, updateTask, deleteTask } from '../../api/tasks';
 import { getEmployees } from '../../api/information';
 import { useToast } from '../../context/ToastContext';
-import { TASK_STATUS, TASK_STATUS_BADGE } from '../../utils/constants';
-
-const STATUS_BADGE = TASK_STATUS_BADGE;
-
-/* ── Complete task item with Archive button ── */
-const CompleteTaskItem = ({ task, onArchive, onStatusChange }) => {
-    const [showDetail, setShowDetail] = useState(false);
-    const badge = STATUS_BADGE[task.status] || { variant: 'gray', label: task.status };
-
-    return (
-        <>
-            <div className="task-item task-item-complete" onClick={() => setShowDetail(true)} role="button">
-                <div className="task-header">
-                    <h3>{task.title}</h3>
-                    <div className="task-header-right">
-                        <Badge variant={badge.variant}>{badge.label}</Badge>
-                        <button
-                            className="task-archive-btn"
-                            title="Archive task"
-                            onClick={e => { e.stopPropagation(); onArchive(task.id); }}
-                        >
-                            Archive
-                        </button>
-                    </div>
-                </div>
-                {task.assigned_to_detail && (
-                    <p className="task-meta">
-                        Assigned to: <strong>{task.assigned_to_detail.first_name} {task.assigned_to_detail.last_name}</strong>
-                    </p>
-                )}
-                {task.description && <p className="task-description">{task.description}</p>}
-                {task.due_date && <p className="due-date">Due: {task.due_date}</p>}
-                <p className="task-view-hint">Click to view details & update status</p>
-            </div>
-            {showDetail && (
-                <TaskDetailModal task={task} onClose={() => setShowDetail(false)} onStatusChanged={onStatusChange} />
-            )}
-        </>
-    );
-};
-
-/* ── Archived task item with Restore button ── */
-const ArchivedTaskItem = ({ task, onRestore }) => {
-    const [showDetail, setShowDetail] = useState(false);
-
-    return (
-        <>
-            <div className="task-item task-item-archived" onClick={() => setShowDetail(true)} role="button">
-                <div className="task-header">
-                    <h3>{task.title}</h3>
-                    <div className="task-header-right">
-                        <Badge variant="gray">Archived</Badge>
-                        <button
-                            className="task-restore-btn"
-                            title="Restore task"
-                            onClick={e => { e.stopPropagation(); onRestore(task.id); }}
-                        >
-                            Restore
-                        </button>
-                    </div>
-                </div>
-                {task.assigned_to_detail && (
-                    <p className="task-meta">
-                        Assigned to: <strong>{task.assigned_to_detail.first_name} {task.assigned_to_detail.last_name}</strong>
-                    </p>
-                )}
-                {task.due_date && <p className="due-date">Due: {task.due_date}</p>}
-                <p className="task-view-hint">Click to view details</p>
-            </div>
-            {showDetail && (
-                <TaskDetailModal task={task} onClose={() => setShowDetail(false)} onStatusChanged={() => {}} />
-            )}
-        </>
-    );
-};
+import { TASK_STATUS } from '../../utils/constants';
 
 const SupervisorTasksView = () => {
     const { showToast } = useToast();
@@ -95,6 +20,7 @@ const SupervisorTasksView = () => {
     const [refreshing, setRefreshing] = useState(false);
     const [showAssignModal, setShowAssignModal] = useState(false);
     const [showAddModal, setShowAddModal] = useState(false);
+    const [showArchived, setShowArchived] = useState(false);
 
     const fetchData = useCallback(async (isRefresh = false) => {
         if (isRefresh) setRefreshing(true);
@@ -114,7 +40,7 @@ const SupervisorTasksView = () => {
             setLoading(false);
             setRefreshing(false);
         }
-    }, []);
+    }, [showToast]);
 
     useEffect(() => { fetchData(); }, [fetchData]);
 
@@ -172,150 +98,142 @@ const SupervisorTasksView = () => {
     const ongoingTasks  = assignedTasks.filter(t => t.status !== TASK_STATUS.DONE && t.status !== TASK_STATUS.ARCHIVED);
     const completeTasks = assignedTasks.filter(t => t.status === TASK_STATUS.DONE);
     const archivedTasks = assignedTasks.filter(t => t.status === TASK_STATUS.ARCHIVED);
+    const visibleAssigned = activeTab === 'ongoing' ? ongoingTasks : completeTasks;
 
-    if (loading) return <p style={{ color: 'var(--on-surface-muted)', padding: '1rem' }}>Loading tasks...</p>;
+    if (loading) return <p className="q-empty">Loading tasks...</p>;
+
+    const refresh = <RefreshButton refreshing={refreshing} onRefresh={() => fetchData(true)} />;
 
     return (
-        <div className="tasks-page-layout">
-            <div className="tasks-layout">
-                {/* ── Assigned Tasks card with internal tabs ── */}
-                <div className="tasks-card tasks-card--column">
-                    {/* Card header: title + actions */}
-                    <div className="tasks-card-header">
-                        <div className="tasks-card-title-row">
-                            <Users size={14} className="tasks-card-title-icon" />
-                            <span className="tasks-card-title">Assigned Tasks</span>
-                        </div>
-                        <div className="tasks-card-actions">
-                            <Button variant="primary" size="sm" onClick={() => setShowAssignModal(true)}>
-                                + Assign Task
+        <>
+            <div className="tasks-grid">
+                <section className="q-panel" aria-labelledby="tasks-assigned-title">
+                    <div className="q-panel-header">
+                        <h2 className="q-panel-title" id="tasks-assigned-title">
+                            Assigned tasks <span className="q-count">{ongoingTasks.length + completeTasks.length}</span>
+                        </h2>
+                        <div className="q-panel-actions">
+                            <Button variant="black" size="sm" onClick={() => setShowAssignModal(true)}>
+                                Assign task
                             </Button>
-                            <button
-                                className={`card-refresh-btn${refreshing ? ' spinning' : ''}`}
-                                onClick={() => fetchData(true)}
-                                disabled={refreshing}
-                                title="Refresh"
-                            >
-                                <RefreshCw size={14} />
-                            </button>
+                            {refresh}
                         </div>
                     </div>
-                    {/* Tab bar: Ongoing / Complete only */}
-                    <div className="tasks-tabs tasks-tabs--inner">
-                        <button
-                            className={`tasks-tab${activeTab === 'ongoing' ? ' active' : ''}`}
-                            onClick={() => setActiveTab('ongoing')}
-                        >
-                            Ongoing
-                            <span className="tasks-tab-pill">{ongoingTasks.length}</span>
-                        </button>
-                        <button
-                            className={`tasks-tab${activeTab === 'complete' ? ' active' : ''}`}
-                            onClick={() => setActiveTab('complete')}
-                        >
-                            Complete
-                            <span className="tasks-tab-pill">{completeTasks.length}</span>
-                        </button>
+
+                    <div className="tasks-toolbar">
+                        <TaskSegments
+                            label="Assigned task status"
+                            value={activeTab}
+                            onChange={setActiveTab}
+                            options={[
+                                { id: 'ongoing', label: 'Ongoing', count: ongoingTasks.length },
+                                { id: 'complete', label: 'Complete', count: completeTasks.length },
+                            ]}
+                        />
                         {activeTab === 'complete' && completeTasks.length > 0 && (
-                            <div className="tasks-tab-actions">
-                                <button className="task-archive-all-btn" onClick={() => handleArchiveAll(completeTasks)}>
-                                    Archive all
-                                </button>
-                            </div>
-                        )}
-                    </div>
-
-                    <div className="tasks-tab-body">
-                        {activeTab === 'ongoing' && (
-                            ongoingTasks.length === 0
-                                ? (
-                                    <div className="tasks-empty-state">
-                                        <Users size={28} className="tasks-empty-icon" />
-                                        <p className="tasks-empty-title">No ongoing tasks</p>
-                                        <p className="tasks-empty-sub">Assign a task to a team member to get started.</p>
-                                        <button className="tasks-empty-cta" onClick={() => setShowAssignModal(true)}>
-                                            + Assign Task
-                                        </button>
-                                    </div>
-                                )
-                                : ongoingTasks.map(task => (
-                                    <TaskItem key={task.id} task={task} onStatusChange={handleAssignedStatusChange} />
-                                ))
-                        )}
-                        {activeTab === 'complete' && (
-                            completeTasks.length === 0
-                                ? (
-                                    <div className="tasks-empty-state">
-                                        <p className="tasks-empty-title">No completed tasks yet</p>
-                                        <p className="tasks-empty-sub">Tasks your team marks as done will appear here.</p>
-                                    </div>
-                                )
-                                : completeTasks.map(task => (
-                                    <CompleteTaskItem
-                                        key={task.id}
-                                        task={task}
-                                        onArchive={handleArchive}
-                                        onStatusChange={handleAssignedStatusChange}
-                                    />
-                                ))
-                        )}
-                    </div>
-                </div>
-
-                {/* ── My Tasks card ── */}
-                <div className="task-column-card">
-                    <div className="task-column-header">
-                        <h3 className="task-column-title">My Tasks</h3>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
-                            <Button variant="ghost" size="sm" onClick={() => setShowAddModal(true)}>
-                                + Add Task
-                            </Button>
-                            <button
-                                className={`card-refresh-btn${refreshing ? ' spinning' : ''}`}
-                                onClick={() => fetchData(true)}
-                                disabled={refreshing}
-                                title="Refresh"
-                            >
-                                <RefreshCw size={14} />
+                            <button type="button" className="q-link" onClick={() => handleArchiveAll(completeTasks)}>
+                                Archive all
                             </button>
+                        )}
+                    </div>
+
+                    <TaskRows
+                        tasks={visibleAssigned}
+                        empty={activeTab === 'ongoing'
+                            ? 'No ongoing tasks. Assign one to a team member to get started.'
+                            : 'No completed tasks yet. Tasks your team finishes will show here.'}
+                    >
+                        {task => (
+                            <TaskItem
+                                key={task.id}
+                                task={task}
+                                onStatusChange={handleAssignedStatusChange}
+                                actions={activeTab === 'complete' && (
+                                    <button
+                                        type="button"
+                                        className="q-link"
+                                        aria-label={`Archive ${task.title}`}
+                                        onClick={() => handleArchive(task.id)}
+                                    >
+                                        Archive
+                                    </button>
+                                )}
+                            />
+                        )}
+                    </TaskRows>
+                </section>
+
+                <section className="q-panel" aria-labelledby="tasks-mine-title">
+                    <div className="q-panel-header">
+                        <h2 className="q-panel-title" id="tasks-mine-title">
+                            My tasks <span className="q-count">{myTasks.length}</span>
+                        </h2>
+                        <div className="q-panel-actions">
+                            <Button variant="black" size="sm" onClick={() => setShowAddModal(true)}>
+                                Add task
+                            </Button>
+                            {refresh}
                         </div>
                     </div>
-                    {myTasks.length === 0 ? (
-                        <p className="task-empty">No personal tasks. Add one to track your own work.</p>
-                    ) : (
-                        myTasks.map(task => (
-                            <TaskItem key={task.id} task={task} onStatusChange={handleMyTaskStatusChange} onDelete={handleDeleteMyTask} />
-                        ))
-                    )}
-                </div>
+                    <TaskRows tasks={myTasks} empty="No personal tasks. Add one to track your own work.">
+                        {task => (
+                            <TaskItem
+                                key={task.id}
+                                task={task}
+                                person={null}
+                                onStatusChange={handleMyTaskStatusChange}
+                                onDelete={handleDeleteMyTask}
+                            />
+                        )}
+                    </TaskRows>
+                </section>
             </div>
 
-            {/* ── Archived Tasks — lower elevation ── */}
-            <div className="tasks-archived-section">
-                <div className="tasks-archived-header">
-                    <span className="tasks-archived-title">Archived Tasks</span>
-                    <span className="task-archive-badge">
-                        {archivedTasks.length} task{archivedTasks.length !== 1 ? 's' : ''}
+            <section className="q-panel tasks-archived">
+                <button
+                    type="button"
+                    className="tasks-archived-toggle"
+                    aria-expanded={showArchived}
+                    aria-controls="tasks-archived-list"
+                    onClick={() => setShowArchived(v => !v)}
+                >
+                    <span className="q-panel-title">
+                        Archived <span className="q-count">{archivedTasks.length}</span>
                     </span>
-                </div>
-                {archivedTasks.length === 0 ? (
-                    <p className="task-empty">No archived tasks. Archive completed tasks to keep things tidy.</p>
-                ) : (
-                    <div className="task-archived-grid">
-                        {archivedTasks.map(task => (
-                            <ArchivedTaskItem key={task.id} task={task} onRestore={handleRestore} />
-                        ))}
+                    <ChevronDown size={16} className="tasks-archived-chevron" aria-hidden="true" />
+                </button>
+                {showArchived && (
+                    <div id="tasks-archived-list" className="tasks-archived-body">
+                        <TaskRows tasks={archivedTasks} empty="Nothing archived. Archive completed tasks to keep lists short.">
+                            {task => (
+                                <TaskItem
+                                    key={task.id}
+                                    task={task}
+                                    onStatusChange={handleAssignedStatusChange}
+                                    actions={(
+                                        <button
+                                            type="button"
+                                            className="q-link"
+                                            aria-label={`Restore ${task.title}`}
+                                            onClick={() => handleRestore(task.id)}
+                                        >
+                                            Restore
+                                        </button>
+                                    )}
+                                />
+                            )}
+                        </TaskRows>
                     </div>
                 )}
-            </div>
+            </section>
 
             {showAssignModal && (
-                <AssignTaskModal employees={employees} onClose={() => setShowAssignModal(false)} onCreated={fetchData} />
+                <AssignTaskModal employees={employees} onClose={() => setShowAssignModal(false)} onCreated={() => fetchData(true)} />
             )}
             {showAddModal && (
-                <AddTaskModal onClose={() => setShowAddModal(false)} onCreated={fetchData} />
+                <AddTaskModal onClose={() => setShowAddModal(false)} onCreated={() => fetchData(true)} />
             )}
-        </div>
+        </>
     );
 };
 

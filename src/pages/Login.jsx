@@ -1,9 +1,19 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { BarChart2 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
-import { useMouseGlow } from '../hooks/useMouseGlow';
 import './Login.css';
+
+const TAGLINE = 'Time, tasks and directory for NBM service centres.';
+
+const Logo = () => (
+    <div className="auth-logo">
+        <span className="auth-logo-icon" aria-hidden="true">
+            <BarChart2 size={18} strokeWidth={2.5} />
+        </span>
+        <span className="auth-logo-text">STF38</span>
+    </div>
+);
 
 const Login = () => {
     const [credentials, setCredentials] = useState({ email: '', password: '' });
@@ -14,9 +24,6 @@ const Login = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const successMessage = location.state?.message;
-
-    const panelRef = useRef(null);
-    useMouseGlow(panelRef);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -39,124 +46,81 @@ const Login = () => {
     };
 
     return (
-        <div className="login-container">
-            {/* Mobile-only branding header */}
-            <div className="login-mobile-header">
-                <div className="login-brand">
-                    <div className="login-logo">
-                        <div className="login-logo-icon">
-                            <BarChart2 size={18} strokeWidth={2.5} />
-                        </div>
-                        <span className="login-logo-text">STF38</span>
-                    </div>
-                    <h2 className="login-headline">
+        <div className="auth-page">
+            <aside className="auth-aside">
+                <Logo />
+                <div className="auth-brand">
+                    <h2 className="auth-headline">
                         Track time.<br />
                         <span>Stay ahead.</span>
                     </h2>
-                    <p className="login-tagline">
-                        The enterprise hub for time tracking, task management,
-                        and team productivity — all in one place.
-                    </p>
+                    <p className="auth-tagline">{TAGLINE}</p>
                 </div>
-                <div className="login-mobile-stats">
-                    <div className="login-stat-card login-stat-card--1">
-                        <div className="login-stat-value">12<span>/15</span></div>
-                        <div className="login-stat-label">Tasks Today</div>
-                    </div>
-                    <div className="login-stat-card login-stat-card--2">
-                        <div className="login-stat-value">94<span>%</span></div>
-                        <div className="login-stat-label">Team Output</div>
-                    </div>
-                    <div className="login-stat-card login-stat-card--3">
-                        <div className="login-stat-value">6.5<span>h</span></div>
-                        <div className="login-stat-label">Tracked Today</div>
-                    </div>
-                </div>
-            </div>
+                <p className="auth-aside-foot">Internal staff hub</p>
+            </aside>
 
-            {/* LEFT — Branding panel */}
-            <div className="login-left" ref={panelRef}>
-
-                {/* Floating stat text */}
-                <div className="login-stat-card login-stat-card--1">
-                    <div className="login-stat-value">12<span>/15</span></div>
-                    <div className="login-stat-label">Tasks Today</div>
-                </div>
-                <div className="login-stat-card login-stat-card--2">
-                    <div className="login-stat-value">94<span>%</span></div>
-                    <div className="login-stat-label">Team Output</div>
-                </div>
-                <div className="login-stat-card login-stat-card--3">
-                    <div className="login-stat-value">6.5<span>h</span></div>
-                    <div className="login-stat-label">Tracked Today</div>
+            <main className="auth-main">
+                <div className="auth-compact-brand">
+                    <Logo />
+                    <p className="auth-tagline">{TAGLINE}</p>
                 </div>
 
-                <div className="login-brand">
-                    <div className="login-logo">
-                        <div className="login-logo-icon">
-                            <BarChart2 size={18} strokeWidth={2.5} />
+                <section className="auth-card" aria-labelledby="login-title">
+                    <h1 id="login-title">Welcome back</h1>
+                    <p className="auth-card-sub">Please enter your details to sign in.</p>
+
+                    {successMessage && (
+                        <div className="auth-message auth-message--success" role="status">
+                            <span className="auth-message-dot" aria-hidden="true" />
+                            <span>{successMessage}</span>
                         </div>
-                        <span className="login-logo-text">STF38</span>
-                    </div>
-                    <h2 className="login-headline">
-                        Track time.<br />
-                        <span>Stay ahead.</span>
-                    </h2>
-                    <p className="login-tagline">
-                        The enterprise hub for time tracking, task management,
-                        and team productivity — all in one place.
-                    </p>
-                </div>
-            </div>
+                    )}
+                    {error && (
+                        <div className="auth-message" role="alert">
+                            <span className="auth-message-dot" aria-hidden="true" />
+                            <span>{error}</span>
+                        </div>
+                    )}
 
-            {/* RIGHT — Form panel */}
-            <div className="login-right">
-                <div className="login-form-container">
-                    <h1>Welcome back</h1>
-                    <p className="subtitle">Please enter your details to sign in.</p>
-
-                    {successMessage && <div className="success-message">{successMessage}</div>}
-                    {error && <div className="error-message">{error}</div>}
-
-                    <form onSubmit={handleSubmit}>
-                        <div className="form-group">
+                    <form className="auth-form" onSubmit={handleSubmit}>
+                        <div className="auth-field">
                             <label htmlFor="email">Email Address</label>
                             <input
                                 id="email"
                                 name="email"
                                 type="email"
+                                autoComplete="email"
                                 placeholder="name@company.com"
                                 value={credentials.email}
                                 onChange={handleChange}
                                 required
                             />
                         </div>
-                        <div className="form-group">
+                        <div className="auth-field">
                             <label htmlFor="password">Password</label>
                             <input
                                 id="password"
                                 name="password"
                                 type="password"
+                                autoComplete="current-password"
                                 placeholder="••••••••"
                                 value={credentials.password}
                                 onChange={handleChange}
                                 required
                             />
                         </div>
-                        <button
-                            type="submit"
-                            className="btn-primary-auth"
-                            disabled={isLoading}
-                        >
+                        <button type="submit" className="auth-submit" disabled={isLoading}>
                             {isLoading ? 'Signing In...' : 'Sign In'}
                         </button>
-                        <a href="#" className="forgot-link">Forgot Password?</a>
-                        <p className="signup-link">
-                            Don't have an account? <Link to="/signup">Sign Up</Link>
-                        </p>
+                        <div className="auth-links">
+                            <a href="#" className="auth-muted-link">Forgot Password?</a>
+                            <p>
+                                Don't have an account? <Link to="/signup">Sign Up</Link>
+                            </p>
+                        </div>
                     </form>
-                </div>
-            </div>
+                </section>
+            </main>
         </div>
     );
 };

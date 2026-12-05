@@ -1,15 +1,23 @@
 import { useState, useEffect, useCallback } from 'react';
 import axiosInstance from '../api/axios';
-import { Users, Eye, X, CheckCircle, AlertTriangle } from 'lucide-react';
+import { X } from 'lucide-react';
+import Button from '../components/common/Button';
 import { useToast } from '../context/ToastContext';
 import { API_ENDPOINTS } from '../utils/constants';
 import './TeamManagement.css';
 
+const fullName = (emp) => [emp.first_name, emp.last_name].filter(Boolean).join(' ') || emp.email || 'Unnamed';
+
+const initials = (emp) => {
+    const letters = [emp.first_name, emp.last_name].filter(Boolean).map(s => s.trim()[0]).join('');
+    return (letters || emp.email?.[0] || '?').toUpperCase();
+};
+
 const Field = ({ label, value }) => (
-    <div className="tm-field">
-        <span className="tm-field-label">{label}</span>
-        <span className="tm-field-value">{value || <em className="tm-empty">Not provided</em>}</span>
-    </div>
+    <li>
+        <span className="q-stat-label">{label}</span>
+        <span className={`tm-field-value${value ? '' : ' muted'}`}>{value || 'Not provided'}</span>
+    </li>
 );
 
 const ReviewPanel = ({ employee, onClose, onApprove, onReject }) => {
@@ -23,6 +31,12 @@ const ReviewPanel = ({ employee, onClose, onApprove, onReject }) => {
             setFeedback('');
         }
     }, [employee]);
+
+    useEffect(() => {
+        const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+    }, [onClose]);
 
     if (!employee) return null;
 
@@ -43,35 +57,39 @@ const ReviewPanel = ({ employee, onClose, onApprove, onReject }) => {
 
     return (
         <>
-            <div className="tm-panel-backdrop" onClick={onClose} />
-            <div className={`tm-panel open`} onClick={e => e.stopPropagation()}>
-                <div className="tm-panel-header">
-                    <div>
-                        <h2>{employee.first_name} {employee.last_name}</h2>
-                        <p className="tm-panel-sub">{employee.email}</p>
+            <div className="tm-sheet-backdrop" onClick={onClose} />
+            <div className="tm-sheet" role="dialog" aria-modal="true" aria-labelledby="tm-sheet-title"
+                onClick={e => e.stopPropagation()}>
+                <div className="tm-sheet-header">
+                    <span className="q-avatar" aria-hidden="true">{initials(employee)}</span>
+                    <div className="tm-sheet-heading">
+                        <h2 id="tm-sheet-title">{employee.first_name} {employee.last_name}</h2>
+                        <p>{employee.email}</p>
                     </div>
-                    <button className="tm-panel-close" onClick={onClose}><X size={18} /></button>
+                    <button type="button" className="q-icon-btn" onClick={onClose} aria-label="Close">
+                        <X size={18} />
+                    </button>
                 </div>
 
-                <div className="tm-panel-body">
-                    <div className="tm-fields-grid">
+                <div className="tm-sheet-body">
+                    <ul className="q-stats">
                         <Field label="Phone" value={employee.phone} />
-                        <Field label="Date of Birth" value={employee.date_of_birth} />
+                        <Field label="Date of birth" value={employee.date_of_birth} />
                         <Field label="Employee ID" value={employee.employee_id} />
                         <Field label="Department" value={employee.department} />
                         <Field label="Unit" value={employee.unit} />
                         <Field label="Position" value={employee.position} />
                         <Field label="Grade" value={employee.grade} />
                         <Field label="Role" value={employee.role} />
-                    </div>
+                    </ul>
 
                     {mode === 'requesting' && (
-                        <div className="tm-feedback-section">
-                            <label className="tm-feedback-label">
+                        <div className="tm-feedback">
+                            <label htmlFor="tm-feedback-text">
                                 What should {employee.first_name} fix before you approve?
                             </label>
                             <textarea
-                                className="tm-feedback-textarea"
+                                id="tm-feedback-text"
                                 placeholder="e.g. Please provide your correct employee ID and confirm your department..."
                                 value={feedback}
                                 onChange={e => setFeedback(e.target.value)}
@@ -82,40 +100,25 @@ const ReviewPanel = ({ employee, onClose, onApprove, onReject }) => {
                     )}
                 </div>
 
-                <div className="tm-panel-footer">
+                <div className="tm-sheet-footer">
                     {mode === 'viewing' ? (
                         <>
-                            <button
-                                className="tm-btn tm-btn-reject"
-                                onClick={() => setMode('requesting')}
-                            >
-                                <AlertTriangle size={14} />
-                                Request Changes
-                            </button>
-                            <button
-                                className="tm-btn tm-btn-approve"
-                                onClick={handleApprove}
-                                disabled={actionLoading}
-                            >
-                                <CheckCircle size={14} />
+                            <Button variant="ghost" size="sm" onClick={() => setMode('requesting')}>
+                                Request changes
+                            </Button>
+                            <Button variant="black" size="sm" onClick={handleApprove} disabled={actionLoading}>
                                 {actionLoading ? 'Approving...' : 'Approve'}
-                            </button>
+                            </Button>
                         </>
                     ) : (
                         <>
-                            <button
-                                className="tm-btn tm-btn-ghost"
-                                onClick={() => { setMode('viewing'); setFeedback(''); }}
-                            >
-                                ← Back
-                            </button>
-                            <button
-                                className="tm-btn tm-btn-reject"
-                                onClick={handleSendFeedback}
-                                disabled={actionLoading || !feedback.trim()}
-                            >
-                                {actionLoading ? 'Sending...' : 'Send Feedback'}
-                            </button>
+                            <Button variant="ghost" size="sm" onClick={() => { setMode('viewing'); setFeedback(''); }}>
+                                Back
+                            </Button>
+                            <Button variant="black" size="sm" onClick={handleSendFeedback}
+                                disabled={actionLoading || !feedback.trim()}>
+                                {actionLoading ? 'Sending...' : 'Send feedback'}
+                            </Button>
                         </>
                     )}
                 </div>
@@ -128,6 +131,7 @@ const TeamManagement = () => {
     const [pendingUsers, setPendingUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selected, setSelected] = useState(null);
+    const [approvingId, setApprovingId] = useState(null);
     const { showToast } = useToast();
 
     const fetchPendingUsers = useCallback(async () => {
@@ -163,66 +167,72 @@ const TeamManagement = () => {
         }
     };
 
+    const approveFromList = async (userId) => {
+        setApprovingId(userId);
+        await handleApprove(userId);
+        setApprovingId(null);
+    };
+
+    const closePanel = useCallback(() => setSelected(null), []);
+
     return (
-        <div className="team-management-page">
-            <div className="team-management-page-header">
-                <h1>Team Management</h1>
-                <p>Review and approve pending employee applications.</p>
+        <div className="q-page team-management-page">
+            <div className="q-page-header">
+                <h1>Team management</h1>
+                <p>Review and approve people who signed up under you.</p>
             </div>
 
-            <div className="tm-card">
-                <h2 className="tm-section-title">
-                    <Users size={16} />
-                    Pending Approvals
-                    {pendingUsers.length > 0 && (
-                        <span className="tm-count-badge">{pendingUsers.length}</span>
-                    )}
-                </h2>
+            <section className="q-panel" aria-labelledby="tm-pending-title">
+                <div className="q-panel-header">
+                    <h2 className="q-panel-title" id="tm-pending-title">
+                        Pending approvals
+                        {!loading && <span className="q-count">{pendingUsers.length}</span>}
+                    </h2>
+                </div>
 
                 {loading ? (
-                    <div className="tm-empty-state">Loading...</div>
+                    <p className="q-empty">Loading...</p>
                 ) : pendingUsers.length === 0 ? (
-                    <div className="tm-empty-state">No users currently awaiting approval.</div>
+                    <p className="q-empty">No one is waiting for approval.</p>
                 ) : (
-                    <div className="tm-table-wrapper">
-                        <table className="tm-table">
-                            <thead>
-                                <tr>
-                                    <th>Name</th>
-                                    <th>Email</th>
-                                    <th>Employee ID</th>
-                                    <th>Position</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {pendingUsers.map(emp => (
-                                    <tr key={emp.id}>
-                                        <td className="tm-name">{emp.first_name} {emp.last_name}</td>
-                                        <td>{emp.email}</td>
-                                        <td>{emp.employee_id || '—'}</td>
-                                        <td>{emp.position || '—'}</td>
-                                        <td>
-                                            <button
-                                                className="tm-btn-view"
-                                                onClick={() => setSelected(emp)}
-                                            >
-                                                <Eye size={13} />
-                                                View
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                    <ul className="q-list" aria-label="Pending approvals">
+                        {pendingUsers.map(emp => {
+                            const name = fullName(emp);
+                            const meta = [emp.position, emp.employee_id && `ID ${emp.employee_id}`, emp.email].filter(Boolean);
+                            return (
+                                <li key={emp.id}>
+                                    <div className="q-row tm-row">
+                                        <span className="q-avatar" aria-hidden="true">{initials(emp)}</span>
+                                        <div className="q-row-main">
+                                            <span className="q-row-title">{name}</span>
+                                            <span className="q-row-meta tm-row-meta">
+                                                {meta.map((m, i) => (
+                                                    <span key={i}>{i > 0 && <span aria-hidden="true">· </span>}{m}</span>
+                                                ))}
+                                            </span>
+                                        </div>
+                                        <div className="q-row-end tm-row-end">
+                                            <Button variant="ghost" size="sm" onClick={() => setSelected(emp)}>
+                                                Review<span className="tm-sr-only"> {name}</span>
+                                            </Button>
+                                            <Button variant="black" size="sm" onClick={() => approveFromList(emp.id)}
+                                                disabled={approvingId === emp.id}>
+                                                {approvingId === emp.id ? 'Approving...' : 'Approve'}
+                                                <span className="tm-sr-only"> {name}</span>
+                                            </Button>
+                                        </div>
+                                    </div>
+                                </li>
+                            );
+                        })}
+                    </ul>
                 )}
-            </div>
+            </section>
 
             {selected && (
                 <ReviewPanel
                     employee={selected}
-                    onClose={() => setSelected(null)}
+                    onClose={closePanel}
                     onApprove={handleApprove}
                     onReject={handleReject}
                 />

@@ -1,12 +1,6 @@
 /* ============================================================
-   HISTORY PAGE
+   TIME LOGS PAGE (Quiet UI: building blocks in styles/quiet.css)
    ============================================================ */
-.history-page {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-}
-
 .history-header {
     display: flex;
     justify-content: space-between;
@@ -15,257 +9,48 @@
     gap: 1rem;
 }
 
-.history-header-text h1 {
-    font-size: 2rem;
-    font-weight: 800;
-    color: var(--on-surface);
-    margin: 0;
-}
-
-.history-header-text p {
-    color: var(--on-surface-muted);
-    font-size: 0.85rem;
-    margin: 0.25rem 0 0;
-}
-
-/* ============================================================
-   FILTER CARD
-   ============================================================ */
-.filter-card {
-    background-color: var(--surface);
-    border-radius: var(--radius-xl);
-    padding: 1.5rem;
-    display: flex;
-    align-items: flex-end;
-    gap: 1rem;
-    flex-wrap: wrap;
-}
-
-.filter-group {
+.history-panel {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: 1rem;
 }
 
-.filter-group label {
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--on-surface-muted);
-}
-
-.filter-group input[type="date"],
-.filter-group input {
-    background-color: var(--surface-lowest);
-    border: 1px solid var(--outline-subtle);
-    border-radius: var(--radius-md);
-    color: var(--on-surface);
-    font-family: 'Inter', sans-serif;
-    font-size: 0.85rem;
-    padding: 0.55rem 0.875rem;
-    outline: none;
-    transition: border-color 0.2s;
-    min-width: 160px;
-}
-
-.filter-group input:focus {
-    border-color: rgba(96,165,250,0.5);
-}
-
-.filter-group input::-webkit-calendar-picker-indicator {
-    filter: invert(0.5);
-    cursor: pointer;
-}
-
-[data-theme="light"] .filter-group input::-webkit-calendar-picker-indicator {
-    filter: none;
-}
-
-.filter-actions {
+/* Summary strip: three key numbers above the table */
+.history-summary {
     display: flex;
-    gap: 0.5rem;
-    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 0.5rem 2.25rem;
+    margin: 0;
+    padding: 0.875rem 0 0;
+    border-top: 1px solid var(--outline-subtle);
 }
 
-/* ============================================================
-   TABLE CARD
-   ============================================================ */
-.table-card {
-    background-color: var(--surface);
-    border-radius: var(--radius-xl);
-    overflow: hidden;
+.history-summary > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
 }
 
-.history-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
-}
+.history-summary dd { margin: 0; }
 
-.history-table thead tr {
-    background-color: var(--surface-low);
-}
-
-.history-table th {
-    padding: 0.875rem 1.75rem;
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--on-surface-muted);
+/* Table details */
+.history-day {
+    display: block;
+    font-weight: 600;
     white-space: nowrap;
 }
 
-.history-table td {
-    padding: 1.1rem 1.75rem;
-    font-size: 0.875rem;
-    color: var(--on-surface);
-    font-weight: 500;
-}
-
-.history-table tbody tr {
-    border-bottom: 1px solid var(--outline-subtle);
-    transition: background-color 0.15s;
-}
-
-.history-table tbody tr:last-child {
-    border-bottom: none;
-}
-
-.history-table tbody tr:hover {
-    background-color: var(--surface-high);
-}
-
-/* Day column */
-.history-table .day-name {
-    font-family: 'Manrope', sans-serif;
-    font-weight: 700;
-    color: var(--on-surface);
-}
-
-.history-table .day-sub {
+.history-day-sub {
     display: block;
     font-size: 0.72rem;
     color: var(--on-surface-muted);
-    font-weight: 400;
     margin-top: 0.1rem;
 }
 
-/* Hours column */
-.history-table .hours-value {
-    font-family: 'Manrope', sans-serif;
-    font-weight: 700;
-    color: var(--primary);
-}
+.history-table .history-hours { text-align: right; }
 
-/* Footer / total row */
-.history-table tfoot td {
-    background-color: var(--surface-low);
-    border-top: 1px solid var(--outline-subtle);
-    font-family: 'Manrope', sans-serif;
-    font-weight: 700;
-    color: var(--on-surface);
-    padding-top: 1rem;
-    padding-bottom: 1rem;
-}
-
-.history-table tfoot td:last-child {
-    font-size: 1.1rem;
-    font-weight: 800;
-}
-
-/* Pagination */
-.history-pagination {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1rem 1.75rem;
-    border-top: 1px solid var(--outline-subtle);
-    background-color: var(--surface);
-}
-
-.pagination-info {
-    font-size: 0.78rem;
-    color: var(--on-surface-muted);
-}
-
-.pagination-info strong {
-    color: var(--on-surface);
-}
-
-.pagination-controls {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-}
-
-.page-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius-sm);
-    border: none;
-    background: none;
-    color: var(--on-surface-muted);
-    font-family: 'Inter', sans-serif;
-    font-size: 0.8rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.15s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.page-btn:hover {
-    background-color: var(--surface-high);
-    color: var(--on-surface);
-}
-
-.page-btn.active {
-    background: linear-gradient(135deg, var(--primary), var(--primary-container));
-    color: var(--on-primary);
-    font-weight: 700;
-}
-
-.page-btn:disabled {
-    opacity: 0.35;
-    cursor: default;
-}
-
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
-@media (max-width: 768px) {
-    .history-header-text h1 {
-        font-size: 1.5rem;
-    }
-
-    .filter-card {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .filter-group {
-        width: 100%;
-    }
-
-    .filter-group input {
-        width: 100%;
-        min-width: unset;
-    }
-
-    .filter-actions {
-        justify-content: flex-end;
-    }
-
-    .table-card {
-        overflow-x: auto;
-    }
-
+@media (max-width: 560px) {
+    .history-summary { gap: 0.5rem 1.5rem; }
     .history-table th,
-    .history-table td {
-        padding: 0.75rem 1rem;
-        white-space: nowrap;
-    }
+    .history-table td { padding-left: 0.5rem; padding-right: 0.5rem; }
 }

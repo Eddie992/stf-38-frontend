@@ -1,6 +1,1 @@
-/* TaskList styles are now handled in Tasks.css */
-.task-items {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-}
+/* TaskList uses the shared quiet blocks (src/styles/quiet.css) and Tasks.css. */

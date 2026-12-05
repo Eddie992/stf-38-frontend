@@ -25,7 +25,7 @@ const AssignTaskModal = ({ employees, onClose, onCreated }) => {
         try {
             const payload = {
                 title: form.title.trim(),
-                assigned_to: parseInt(form.assigned_to),
+                assigned_to: parseInt(form.assigned_to, 10),
             };
             if (form.description.trim()) payload.description = form.description.trim();
             if (form.due_date) payload.due_date = form.due_date;
@@ -33,7 +33,7 @@ const AssignTaskModal = ({ employees, onClose, onCreated }) => {
             showToast('Task assigned successfully', 'success');
             onCreated();
             onClose();
-        } catch (err) {
+        } catch {
             showToast('Failed to assign task', 'error');
         } finally {
             setLoading(false);
@@ -42,16 +42,17 @@ const AssignTaskModal = ({ employees, onClose, onCreated }) => {
 
     return (
         <div className="modal-overlay" onClick={onClose}>
-            <div className="modal-box" onClick={e => e.stopPropagation()}>
+            <div className="modal-box" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}>
                 <div className="modal-header">
                     <h2>Assign Task</h2>
-                    <button className="modal-close" onClick={onClose} aria-label="Close">✕</button>
+                    <button type="button" className="modal-close" onClick={onClose} aria-label="Close">✕</button>
                 </div>
                 <form onSubmit={handleSubmit} className="modal-form">
                     <div className="form-group">
-                        <label>Title <span className="required">*</span></label>
+                        <label htmlFor="assign-task-title">Title <span className="required">*</span></label>
                         <input
                             type="text"
+                            id="assign-task-title"
                             name="title"
                             value={form.title}
                             onChange={handleChange}
@@ -61,8 +62,9 @@ const AssignTaskModal = ({ employees, onClose, onCreated }) => {
                         />
                     </div>
                     <div className="form-group">
-                        <label>Description (optional)</label>
+                        <label htmlFor="assign-task-description">Description (optional)</label>
                         <textarea
+                            id="assign-task-description"
                             name="description"
                             value={form.description}
                             onChange={handleChange}
@@ -71,8 +73,9 @@ const AssignTaskModal = ({ employees, onClose, onCreated }) => {
                         />
                     </div>
                     <div className="form-group">
-                        <label>Assign To <span className="required">*</span></label>
+                        <label htmlFor="assign-task-assigned_to">Assign To <span className="required">*</span></label>
                         <select
+                            id="assign-task-assigned_to"
                             name="assigned_to"
                             value={form.assigned_to}
                             onChange={handleChange}
@@ -87,9 +90,10 @@ const AssignTaskModal = ({ employees, onClose, onCreated }) => {
                         </select>
                     </div>
                     <div className="form-group">
-                        <label>Due Date (optional)</label>
+                        <label htmlFor="assign-task-due_date">Due Date (optional)</label>
                         <input
                             type="date"
+                            id="assign-task-due_date"
                             name="due_date"
                             value={form.due_date}
                             onChange={handleChange}

@@ -245,3 +245,16 @@ button.q-row:hover, a.q-row:hover { background: var(--surface-low); }
     .q-page-header h1 { font-size: 1.6rem; }
     .q-panel { padding: 1rem; }
 }
+
+/* Visually hidden, still read by screen readers */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}

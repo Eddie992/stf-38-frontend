@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { RefreshCw } from 'lucide-react';
 import Button from '../common/Button';
 import TaskItem from './TaskItem';
 import AddTaskModal from './AddTaskModal';
+import { RefreshButton, TaskRows, TaskSegments } from './TaskPanelParts';
 import { getAssignedToMe, getMyTasks, deleteTask } from '../../api/tasks';
 import { useToast } from '../../context/ToastContext';
 import { TASK_STATUS } from '../../utils/constants';
+
+const isOngoing = (t) => t.status !== TASK_STATUS.DONE && t.status !== TASK_STATUS.ARCHIVED;
 
 const EmployeeTasksView = () => {
     const { showToast } = useToast();
@@ -14,6 +16,7 @@ const EmployeeTasksView = () => {
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [showAddModal, setShowAddModal] = useState(false);
+    const [activeTab, setActiveTab] = useState('ongoing');
 
     const fetchData = useCallback(async (isRefresh = false) => {
         if (isRefresh) setRefreshing(true);
@@ -31,7 +34,7 @@ const EmployeeTasksView = () => {
             setLoading(false);
             setRefreshing(false);
         }
-    }, []);
+    }, [showToast]);
 
     useEffect(() => { fetchData(); }, [fetchData]);
 
@@ -55,61 +58,81 @@ const EmployeeTasksView = () => {
         }
     };
 
-    if (loading) return <p style={{ color: 'var(--on-surface-muted)', padding: '1rem' }}>Loading tasks...</p>;
+    if (loading) return <p className="q-empty">Loading tasks...</p>;
+
+    const ongoing = supervisorTasks.filter(isOngoing);
+    const complete = supervisorTasks.filter(t => !isOngoing(t));
+    const visible = activeTab === 'ongoing' ? ongoing : complete;
+    const refresh = <RefreshButton refreshing={refreshing} onRefresh={() => fetchData(true)} />;
 
     return (
         <>
-            <div className="tasks-layout">
-                <div className="task-column-card">
-                    <div className="task-column-header">
-                        <h3 className="task-column-title">Tasks from Supervisor</h3>
-                        <button
-                            className={`card-refresh-btn${refreshing ? ' spinning' : ''}`}
-                            onClick={() => fetchData(true)}
-                            disabled={refreshing}
-                            title="Refresh"
-                        >
-                            <RefreshCw size={14} />
-                        </button>
+            <div className="tasks-grid">
+                <section className="q-panel" aria-labelledby="tasks-from-supervisor-title">
+                    <div className="q-panel-header">
+                        <h2 className="q-panel-title" id="tasks-from-supervisor-title">
+                            From your supervisor <span className="q-count">{supervisorTasks.length}</span>
+                        </h2>
+                        <div className="q-panel-actions">{refresh}</div>
                     </div>
-                    {supervisorTasks.length === 0 ? (
-                        <p className="task-empty">No tasks assigned by your supervisor yet.</p>
-                    ) : (
-                        supervisorTasks.map(task => (
-                            <TaskItem key={task.id} task={task} onStatusChange={handleSupervisorTaskStatusChange} />
-                        ))
-                    )}
-                </div>
 
-                <div className="task-column-card">
-                    <div className="task-column-header">
-                        <h3 className="task-column-title">My Daily To-Do</h3>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
-                            <Button variant="primary" size="sm" onClick={() => setShowAddModal(true)}>
-                                + Add Task
+                    <div className="tasks-toolbar">
+                        <TaskSegments
+                            label="Supervisor task status"
+                            value={activeTab}
+                            onChange={setActiveTab}
+                            options={[
+                                { id: 'ongoing', label: 'Ongoing', count: ongoing.length },
+                                { id: 'complete', label: 'Complete', count: complete.length },
+                            ]}
+                        />
+                    </div>
+
+                    <TaskRows
+                        tasks={visible}
+                        empty={activeTab === 'ongoing'
+                            ? 'Nothing assigned to you right now.'
+                            : 'No completed tasks yet. Mark a task done from its details.'}
+                    >
+                        {task => (
+                            <TaskItem
+                                key={task.id}
+                                task={task}
+                                person="creator"
+                                onStatusChange={handleSupervisorTaskStatusChange}
+                            />
+                        )}
+                    </TaskRows>
+                </section>
+
+                <section className="q-panel" aria-labelledby="tasks-todo-title">
+                    <div className="q-panel-header">
+                        <h2 className="q-panel-title" id="tasks-todo-title">
+                            My to-do <span className="q-count">{myTasks.length}</span>
+                        </h2>
+                        <div className="q-panel-actions">
+                            <Button variant="black" size="sm" onClick={() => setShowAddModal(true)}>
+                                Add task
                             </Button>
-                            <button
-                                className={`card-refresh-btn${refreshing ? ' spinning' : ''}`}
-                                onClick={() => fetchData(true)}
-                                disabled={refreshing}
-                                title="Refresh"
-                            >
-                                <RefreshCw size={14} />
-                            </button>
+                            {refresh}
                         </div>
                     </div>
-                    {myTasks.length === 0 ? (
-                        <p className="task-empty">Your to-do list is empty. Add a task to get started.</p>
-                    ) : (
-                        myTasks.map(task => (
-                            <TaskItem key={task.id} task={task} onStatusChange={handleMyTaskStatusChange} onDelete={handleDeleteMyTask} />
-                        ))
-                    )}
-                </div>
+                    <TaskRows tasks={myTasks} empty="Your to-do list is empty. Add a task to get started.">
+                        {task => (
+                            <TaskItem
+                                key={task.id}
+                                task={task}
+                                person={null}
+                                onStatusChange={handleMyTaskStatusChange}
+                                onDelete={handleDeleteMyTask}
+                            />
+                        )}
+                    </TaskRows>
+                </section>
             </div>
 
             {showAddModal && (
-                <AddTaskModal onClose={() => setShowAddModal(false)} onCreated={fetchData} />
+                <AddTaskModal onClose={() => setShowAddModal(false)} onCreated={() => fetchData(true)} />
             )}
         </>
     );

@@ -1,34 +1,23 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { UserPlus, LogIn, LogOut, Coffee, RotateCcw, Trash2, CheckSquare, RefreshCw, Plus } from 'lucide-react';
+import { LogIn, LogOut, Coffee, RotateCcw, RefreshCw } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useTimeTrack } from '../context/TimeTrackContext';
 import { getMyRecords } from '../api/timetrack';
-import { getAssignedToMe, getAssignedByMe, getMyTasks, deleteTask } from '../api/tasks';
-import { CLOCK_STATES, API_ENDPOINTS, TASK_STATUS, TASK_STATUS_BADGE } from '../utils/constants';
+import { CLOCK_STATES, API_ENDPOINTS } from '../utils/constants';
 import axiosInstance from '../api/axios';
 import { formatHours, formatTime, getFirstDayOfMonth, getToday, calculateTotalHours } from '../utils/timeUtils';
 import Button from '../components/common/Button';
-import Badge from '../components/common/Badge';
 import RecentCommunications from '../components/Dashboard/RecentCommunications';
-import TaskDetailModal from '../components/Tasks/TaskDetailModal';
-import AddTaskModal from '../components/Tasks/AddTaskModal';
+import TaskSection from '../components/Dashboard/TaskSection';
+import StatCard from '../components/Dashboard/StatCard';
 import './Dashboard.css';
 
-const STATUS_BADGE = TASK_STATUS_BADGE;
-
 const Dashboard = () => {
-    const { user, isSupervisor } = useAuth();
+    const { user } = useAuth();
     const { clockStatus, loading, handleClockIn, handleStartBreak, handleEndBreak, handleClockOut } = useTimeTrack();
     const [pendingCount, setPendingCount] = useState(0);
-    const [supervisorTasks, setSupervisorTasks] = useState([]);
-    const [myTasks, setMyTasks] = useState([]);
-    const [selectedTask, setSelectedTask] = useState(null);
-    const [activeTaskTab, setActiveTaskTab] = useState('assigned');
     const [currentTime, setCurrentTime] = useState(new Date());
-    const [pendingDeleteId, setPendingDeleteId] = useState(null);
-    const [tasksRefreshing, setTasksRefreshing] = useState(false);
-    const [showAddTaskModal, setShowAddTaskModal] = useState(false);
 
     const [stats, setStats] = useState({
         monthlyHours: '0h',
@@ -44,56 +33,7 @@ const Dashboard = () => {
         return () => clearInterval(timer);
     }, []);
 
-    // Only re-fetch stats when clock-out happens (end of day) or on mount.
-    // Clocking in/starting breaks don't change monthly totals.
-    useEffect(() => {
-        fetchDashboardStats();
-    }, []);
-
-    const fetchTasks = async () => {
-        setTasksRefreshing(true);
-        try {
-            if (isSupervisor()) {
-                const [assigned, personal] = await Promise.all([
-                    getAssignedByMe(),
-                    getMyTasks(),
-                ]);
-                setSupervisorTasks(assigned.slice(0, 6));
-                setMyTasks(personal.slice(0, 6));
-            } else {
-                const [assigned, personal] = await Promise.all([
-                    getAssignedToMe(),
-                    getMyTasks(),
-                ]);
-                setSupervisorTasks(assigned.slice(0, 6));
-                setMyTasks(personal.slice(0, 6));
-            }
-        } catch (err) {
-            // Silently fail — tasks are not critical for dashboard
-        } finally {
-            setTasksRefreshing(false);
-        }
-    };
-
-    useEffect(() => {
-        fetchTasks();
-    }, []);
-
-    useEffect(() => {
-        if (user?.role === 'supervisor' || user?.role === 'admin') {
-            const fetchPending = async () => {
-                try {
-                    const response = await axiosInstance.get(API_ENDPOINTS.PENDING_SUBORDINATES);
-                    setPendingCount(response.data.length);
-                } catch (err) {
-                    console.error('Failed to fetch pending count:', err);
-                }
-            };
-            fetchPending();
-        }
-    }, [user?.role]);
-
-    const fetchDashboardStats = async (isRefresh = false) => {
+    const fetchDashboardStats = useCallback(async (isRefresh = false) => {
         if (isRefresh) setStatsRefreshing(true);
         else setStatsLoading(true);
         try {
@@ -114,7 +54,27 @@ const Dashboard = () => {
             setStatsLoading(false);
             setStatsRefreshing(false);
         }
-    };
+    }, []);
+
+    // Only re-fetch stats on mount or on manual refresh.
+    // Clocking in/starting breaks don't change monthly totals.
+    useEffect(() => {
+        fetchDashboardStats();
+    }, [fetchDashboardStats]);
+
+    useEffect(() => {
+        if (user?.role === 'supervisor' || user?.role === 'admin') {
+            const fetchPending = async () => {
+                try {
+                    const response = await axiosInstance.get(API_ENDPOINTS.PENDING_SUBORDINATES);
+                    setPendingCount(response.data.length);
+                } catch (err) {
+                    console.error('Failed to fetch pending count:', err);
+                }
+            };
+            fetchPending();
+        }
+    }, [user?.role]);
 
     const todayDate = currentTime.toLocaleDateString('en-US', {
         month: 'long',
@@ -144,33 +104,15 @@ const Dashboard = () => {
         return 'Ready to start your day?';
     };
 
-    const handleDeleteMyTask = async (taskId) => {
-        try {
-            await deleteTask(taskId);
-            setMyTasks(prev => prev.filter(t => t.id !== taskId));
-        } catch (err) {
-            console.error('Failed to delete task:', err);
-        } finally {
-            setPendingDeleteId(null);
-        }
-    };
-
-    const activeTasks = activeTaskTab === 'assigned' ? supervisorTasks : myTasks;
-    const tabLabel = activeTaskTab === 'assigned'
-        ? (isSupervisor() ? 'Assigned to Team' : 'From Supervisor')
-        : 'My Tasks';
-
     return (
         <div className="dashboard">
             {pendingCount > 0 && (
-                <div className="approval-alert">
-                    <div className="alert-content">
-                        <UserPlus size={20} className="alert-icon" />
-                        <span>You have <strong>{pendingCount}</strong> employee(s) waiting for your approval.</span>
-                    </div>
-                    <Link to="/team-management">
-                        <Button variant="black" size="sm">Review & Approve</Button>
-                    </Link>
+                <div className="q-notice" role="status">
+                    <span className="q-notice-dot" aria-hidden="true" />
+                    <span className="q-notice-text">
+                        <strong>{pendingCount}</strong> {pendingCount === 1 ? 'employee is' : 'employees are'} waiting for your approval.
+                    </span>
+                    <Link to="/team-management" className="q-link">Review</Link>
                 </div>
             )}
 
@@ -227,141 +169,36 @@ const Dashboard = () => {
                         </div>
                     </div>
 
-                    {/* Tasks Card with Tabs */}
-                    <div className="tasks-card">
-                        <div className="tasks-tabs">
-                            <div className="tasks-tab-icon-mark">
-                                <CheckSquare size={14} />
-                            </div>
-                            <button
-                                className={`tasks-tab${activeTaskTab === 'assigned' ? ' active' : ''}`}
-                                onClick={() => setActiveTaskTab('assigned')}
-                            >
-                                Assigned Tasks
-                            </button>
-                            <button
-                                className={`tasks-tab${activeTaskTab === 'my' ? ' active' : ''}`}
-                                onClick={() => setActiveTaskTab('my')}
-                            >
-                                My Tasks
-                            </button>
-                            <div className="tasks-tab-actions">
-                                {activeTaskTab === 'my' && (
-                                    <button
-                                        className="tasks-add-btn"
-                                        onClick={() => setShowAddTaskModal(true)}
-                                        title="Add new task"
-                                    >
-                                        <Plus size={14} />
-                                    </button>
-                                )}
-                                <Link to="/tasks" className="tasks-view-all">View All</Link>
-                                <button
-                                    className={`card-refresh-btn${tasksRefreshing ? ' spinning' : ''}`}
-                                    onClick={fetchTasks}
-                                    disabled={tasksRefreshing}
-                                    title="Refresh tasks"
-                                >
-                                    <RefreshCw size={14} />
-                                </button>
-                            </div>
-                        </div>
-                        <div className="tasks-tab-content">
-                            {activeTasks.length === 0 ? (
-                                <p className="tasks-empty">No tasks available.</p>
-                            ) : (
-                                activeTasks.map(task => {
-                                    const badge = STATUS_BADGE[task.status] || { variant: 'gray', label: task.status };
-                                    const isMyTab = activeTaskTab === 'my';
-                                    const isDone = task.status === TASK_STATUS.DONE;
-                                    const confirmingDelete = pendingDeleteId === task.id;
-                                    return (
-                                        <div
-                                            key={task.id}
-                                            className={`dashboard-task-item${isDone && isMyTab ? ' task-done' : ''}`}
-                                            onClick={() => !confirmingDelete && setSelectedTask(task)}
-                                            role="button"
-                                        >
-                                            <span className="dashboard-task-title">{task.title}</span>
-                                            <div className="dashboard-task-right">
-                                                <Badge variant={badge.variant}>{badge.label}</Badge>
-                                                {isMyTab && isDone && !confirmingDelete && (
-                                                    <button
-                                                        className="task-delete-btn"
-                                                        title="Delete task"
-                                                        onClick={e => { e.stopPropagation(); setPendingDeleteId(task.id); }}
-                                                    >
-                                                        <Trash2 size={13} />
-                                                    </button>
-                                                )}
-                                                {isMyTab && confirmingDelete && (
-                                                    <div className="task-delete-confirm" onClick={e => e.stopPropagation()}>
-                                                        <button className="task-confirm-yes" onClick={() => handleDeleteMyTask(task.id)}>Delete</button>
-                                                        <button className="task-confirm-no" onClick={() => setPendingDeleteId(null)}>Cancel</button>
-                                                    </div>
-                                                )}
-                                                {!confirmingDelete && <span className="dashboard-task-cta">View</span>}
-                                            </div>
-                                        </div>
-                                    );
-                                })
-                            )}
-                        </div>
-                    </div>
 
-                    {/* Communications — below tasks */}
+                    <TaskSection />
+
                     <RecentCommunications />
                 </div>
 
                 {/* ── RIGHT COLUMN ── */}
                 <div className="dashboard-right">
-                    <div className="stat-cards-header">
-                        <span className="stat-cards-label">My Stats</span>
-                        <button
-                            className={`card-refresh-btn${statsRefreshing ? ' spinning' : ''}`}
-                            onClick={() => fetchDashboardStats(true)}
-                            disabled={statsRefreshing}
-                            title="Refresh stats"
-                        >
-                            <RefreshCw size={14} />
-                        </button>
-                    </div>
-                    <div className="stat-card">
-                        <p className="stat-label">Total Hours Worked</p>
-                        <p className="stat-value">{statsLoading ? '...' : stats.monthlyHours}</p>
-                        <p className="stat-subtext">This month</p>
-                    </div>
-                    <div className="stat-card">
-                        <p className="stat-label">Start Time</p>
-                        <p className="stat-value">{statsLoading ? '...' : stats.todayClockIn}</p>
-                        <p className="stat-subtext">Today</p>
-                    </div>
-                    <div className="stat-card">
-                        <p className="stat-label">Clock Out</p>
-                        <p className="stat-value">{statsLoading ? '...' : stats.todayClockOut}</p>
-                        <p className="stat-subtext">Today</p>
-                    </div>
+                    <section className="q-panel" aria-labelledby="dash-stats-title">
+                        <div className="q-panel-header">
+                            <h2 className="q-panel-title" id="dash-stats-title">My stats</h2>
+                            <button
+                                type="button"
+                                className={`q-icon-btn${statsRefreshing ? ' spinning' : ''}`}
+                                aria-label="Refresh stats"
+                                title="Refresh stats"
+                                onClick={() => fetchDashboardStats(true)}
+                                disabled={statsRefreshing}
+                            >
+                                <RefreshCw size={14} />
+                            </button>
+                        </div>
+                        <ul className="q-stats" aria-label="My stats">
+                            <StatCard label="Hours this month" value={stats.monthlyHours} loading={statsLoading} />
+                            <StatCard label="Clocked in today" value={stats.todayClockIn} loading={statsLoading} />
+                            <StatCard label="Clocked out today" value={stats.todayClockOut} loading={statsLoading} />
+                        </ul>
+                    </section>
                 </div>
             </div>
-
-            {showAddTaskModal && (
-                <AddTaskModal
-                    onClose={() => setShowAddTaskModal(false)}
-                    onCreated={fetchTasks}
-                />
-            )}
-            {selectedTask && (
-                <TaskDetailModal
-                    task={selectedTask}
-                    onClose={() => setSelectedTask(null)}
-                    onStatusChanged={(taskId, newStatus) => {
-                        const update = tasks => tasks.map(t => t.id === taskId ? { ...t, status: newStatus } : t);
-                        setSupervisorTasks(update);
-                        setMyTasks(update);
-                        setSelectedTask(prev => prev?.id === taskId ? { ...prev, status: newStatus } : prev);
-                    }}
-                />
-            )}
         </div>
     );
 };

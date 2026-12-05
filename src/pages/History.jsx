@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Download } from 'lucide-react';
 import { getMyRecords } from '../api/timetrack';
 import Button from '../components/common/Button';
 import DateRangeFilter from '../components/History/DateRangeFilter';
-import { formatDate, formatTime, formatHours, isWeekend, calculateTotalHours, getFirstDayOfMonth } from '../utils/timeUtils';
+import { formatShortDay, summarizeLogs } from '../components/History/timeLogSummary';
+import { formatTime, formatHours, isWeekend, calculateTotalHours, getFirstDayOfMonth } from '../utils/timeUtils';
 import './History.css';
 
 const History = () => {
@@ -31,8 +32,8 @@ const History = () => {
                 .filter(record => !isWeekend(record.date))
                 .map(record => ({
                     date: record.date,
-                    day: formatDate(record.date),
-                    shiftType: record.shift_type || 'Regular Shift',
+                    day: formatShortDay(record.date),
+                    shiftType: record.shift_type || '',
                     clockIn: formatTime(record.start_time),
                     clockOut: formatTime(record.end_time),
                     totalHours: formatHours(record.hours_worked),
@@ -57,59 +58,76 @@ const History = () => {
 
     const handleClear = () => fetchRecords();
 
+    const summary = useMemo(() => summarizeLogs(filteredData), [filteredData]);
+
     return (
-        <div className="history-page">
+        <div className="q-page history-page">
             <div className="history-header">
-                <div className="history-header-text">
-                    <h1>Time Log History</h1>
-                    <p>Review and analyze your productivity metrics and attendance logs.</p>
+                <div className="q-page-header">
+                    <h1>Time logs</h1>
+                    <p>Your clock-in and clock-out times. Weekends are not shown.</p>
                 </div>
-                <Button variant="ghost" size="md" icon={<Download size={16} />} disabled title="Export coming soon">Export</Button>
+                <Button variant="ghost" size="sm" icon={<Download size={14} />} disabled>Export</Button>
             </div>
 
-            <DateRangeFilter onFilter={handleFilter} onClear={handleClear} />
+            <section className="q-panel history-panel" aria-label="Time logs">
+                <DateRangeFilter onFilter={handleFilter} onClear={handleClear} />
 
-            <div className="table-card">
                 {loading ? (
-                    <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--on-surface-muted)' }}>
-                        Loading records...
-                    </div>
+                    <p className="q-empty">Loading time logs...</p>
                 ) : filteredData.length === 0 ? (
-                    <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--on-surface-muted)' }}>
-                        No records found for the selected period (weekends excluded).
-                    </div>
+                    <p className="q-empty">No time logs in this range. Pick other dates or clear the filter.</p>
                 ) : (
-                    <table className="history-table">
-                        <thead>
-                            <tr>
-                                <th>Day</th>
-                                <th>Clock-In Time</th>
-                                <th>Clock-Out Time</th>
-                                <th>Total Hours Worked</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {filteredData.map((row) => (
-                                <tr key={row.date}>
-                                    <td>
-                                        <span className="day-name">{row.day}</span>
-                                        <span className="day-sub">{row.shiftType}</span>
-                                    </td>
-                                    <td>{row.clockIn}</td>
-                                    <td>{row.clockOut}</td>
-                                    <td><span className="hours-value">{row.totalHours}</span></td>
-                                </tr>
-                            ))}
-                        </tbody>
-                        <tfoot>
-                            <tr>
-                                <td colSpan="3">Total for selected range</td>
-                                <td>{formatHours(totalHours)}</td>
-                            </tr>
-                        </tfoot>
-                    </table>
+                    <>
+                        <dl className="history-summary" aria-label="Summary">
+                            <div>
+                                <dt className="q-stat-label">Days worked</dt>
+                                <dd className="q-stat-value">{summary.daysWorked}</dd>
+                            </div>
+                            <div>
+                                <dt className="q-stat-label">Total hours</dt>
+                                <dd className="q-stat-value">{formatHours(totalHours)}</dd>
+                            </div>
+                            <div>
+                                <dt className="q-stat-label">Average per day</dt>
+                                <dd className="q-stat-value">{formatHours(summary.averageHours)}</dd>
+                            </div>
+                        </dl>
+
+                        <div className="q-table-wrap">
+                            <table className="q-table history-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Day</th>
+                                        <th scope="col">Clock-in</th>
+                                        <th scope="col">Clock-out</th>
+                                        <th scope="col" className="history-hours">Hours</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {filteredData.map((row) => (
+                                        <tr key={row.date}>
+                                            <td>
+                                                <span className="history-day">{row.day}</span>
+                                                {row.shiftType && <span className="history-day-sub">{row.shiftType}</span>}
+                                            </td>
+                                            <td className="q-num">{row.clockIn}</td>
+                                            <td className="q-num">{row.clockOut}</td>
+                                            <td className="q-num history-hours">{row.totalHours}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colSpan="3">Total for selected range</td>
+                                        <td className="q-num history-hours">{formatHours(totalHours)}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </>
                 )}
-            </div>
+            </section>
         </div>
     );
 };

@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { User } from 'lucide-react';
 import Tabs from '../components/Settings/Tabs';
 import Button from '../components/common/Button';
 import MyServiceCentreForm from '../components/Directory/MyServiceCentreForm';
@@ -49,63 +48,70 @@ const Settings = () => {
         }
     };
 
+    const tabLabel = SETTINGS_TABS.find(t => t.id === activeTab)?.label;
+
     return (
-        <div className="settings-page">
-            <div className="settings-page-header">
-                <h1>My Profile</h1>
-                <p>Manage your personal identity, roles, and platform visibility.</p>
+        <div className="q-page settings-page">
+            <div className="q-page-header">
+                <h1>My profile</h1>
+                <p>Your personal details and where you work.</p>
             </div>
 
-            <Tabs tabs={SETTINGS_TABS} activeTab={activeTab} onChange={setActiveTab} />
+            <Tabs tabs={SETTINGS_TABS} activeTab={activeTab} onChange={setActiveTab} label="Profile sections" />
 
-            <div className="settings-form-card">
-                {activeTab === 'profile' ? (
-                    <form onSubmit={handleSubmit}>
-                        <h2 className="settings-section-title">
-                            <User size={16} />
-                            Personal Information
-                        </h2>
-                        <div className="form-row">
-                            <div className="form-group">
-                                <label>First Name</label>
-                                <input type="text" name="first_name" value={form.first_name} onChange={handleChange} />
+            {activeTab === 'profile' ? (
+                <>
+                    <section className="q-panel" aria-labelledby="settings-personal-title">
+                        <form onSubmit={handleSubmit} className="settings-form">
+                            <h2 className="q-panel-title settings-section-title" id="settings-personal-title">
+                                Personal information
+                            </h2>
+                            <div className="settings-grid">
+                                <div className="form-group">
+                                    <label htmlFor="settings-first-name">First name</label>
+                                    <input id="settings-first-name" type="text" name="first_name" autoComplete="given-name"
+                                        value={form.first_name} onChange={handleChange} />
+                                </div>
+                                <div className="form-group">
+                                    <label htmlFor="settings-last-name">Last name</label>
+                                    <input id="settings-last-name" type="text" name="last_name" autoComplete="family-name"
+                                        value={form.last_name} onChange={handleChange} />
+                                </div>
+                                <div className="form-group">
+                                    <label htmlFor="settings-email">Email address</label>
+                                    <input id="settings-email" type="email" name="email" autoComplete="email"
+                                        value={form.email} onChange={handleChange} />
+                                </div>
+                                <div className="form-group">
+                                    <label htmlFor="settings-phone">Work phone</label>
+                                    <input id="settings-phone" type="tel" name="phone" autoComplete="tel"
+                                        value={form.phone} onChange={handleChange} placeholder="+1 (555) 000-0000" />
+                                </div>
                             </div>
-                            <div className="form-group">
-                                <label>Last Name</label>
-                                <input type="text" name="last_name" value={form.last_name} onChange={handleChange} />
-                            </div>
-                        </div>
-                        <div className="form-row">
-                            <div className="form-group">
-                                <label>Email Address</label>
-                                <input type="email" name="email" value={form.email} onChange={handleChange} />
-                            </div>
-                            <div className="form-group">
-                                <label>Work Phone</label>
-                                <input type="tel" name="phone" value={form.phone} onChange={handleChange} placeholder="+1 (555) 000-0000" />
-                            </div>
-                        </div>
 
-                        <div className="form-actions">
-                            <Button variant="ghost" type="button" onClick={() => setForm({
-                                first_name: user?.first_name || '',
-                                last_name: user?.last_name || '',
-                                email: user?.email || '',
-                                phone: user?.phone || '',
-                            })}>Cancel</Button>
-                            <Button variant="primary" type="submit" disabled={saving}>
-                                {saving ? 'Saving...' : 'Save Changes'}
-                            </Button>
-                        </div>
-                    </form>
-                ) : null}
-                {activeTab === 'profile' && <MyServiceCentreForm />}
-                {activeTab !== 'profile' && (
-                    <div className="settings-coming-soon">
-                        Settings for <strong>{activeTab}</strong> coming soon...
-                    </div>
-                )}
-            </div>
+                            <div className="form-actions">
+                                <Button variant="ghost" size="sm" type="button" onClick={() => setForm({
+                                    first_name: user?.first_name || '',
+                                    last_name: user?.last_name || '',
+                                    email: user?.email || '',
+                                    phone: user?.phone || '',
+                                })}>Cancel</Button>
+                                <Button variant="black" size="sm" type="submit" disabled={saving}>
+                                    {saving ? 'Saving...' : 'Save changes'}
+                                </Button>
+                            </div>
+                        </form>
+                    </section>
+
+                    <section className="q-panel">
+                        <MyServiceCentreForm />
+                    </section>
+                </>
+            ) : (
+                <section className="q-panel">
+                    <p className="q-empty">{tabLabel} settings are coming soon.</p>
+                </section>
+            )}
         </div>
     );
 };

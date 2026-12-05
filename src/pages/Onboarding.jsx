@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { BarChart2 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
 import axiosInstance from '../api/axios';
 import ServiceCentreSelect from '../components/Directory/ServiceCentreSelect';
 import { API_ENDPOINTS } from '../utils/constants';
+import './Login.css';
 import './Signup.css';
 
 const INITIAL_FORM = {
@@ -85,101 +87,108 @@ const Onboarding = () => {
     };
 
     return (
-        <div className="signup-container">
-            <div className="signup-left">
-                <div className="illustration-placeholder">
-                    <h2>Almost There!</h2>
-                    <p>Complete your profile to start using the system.</p>
+        <div className="auth-page auth-page--single">
+            <main className="auth-main">
+                <div className="auth-compact-brand">
+                    <div className="auth-logo">
+                        <span className="auth-logo-icon" aria-hidden="true">
+                            <BarChart2 size={18} strokeWidth={2.5} />
+                        </span>
+                        <span className="auth-logo-text">STF38</span>
+                    </div>
+                    <p className="auth-tagline">Almost there. Complete your profile to start using the system.</p>
                 </div>
-            </div>
 
-            <div className="signup-right">
-                <div className="signup-form-container">
-                    <h1>Complete Profile</h1>
-                    <p className="subtitle">Please provide your employment details</p>
+                <section className="auth-card auth-card--wide" aria-labelledby="onboarding-title">
+                    <h1 id="onboarding-title">Complete Profile</h1>
+                    <p className="auth-card-sub">Please provide your employment details</p>
 
-                    <form onSubmit={handleSubmit}>
-                        <div className="form-row">
-                            <div className="form-group">
-                                <label>First Name</label>
-                                <input name="first_name" value={formData.first_name} onChange={handleChange} type="text" required />
+                    <form className="auth-form" onSubmit={handleSubmit}>
+                        <fieldset className="auth-section">
+                            <legend className="auth-section-title">Personal details</legend>
+                            <div className="auth-grid">
+                                <div className="auth-field">
+                                    <label htmlFor="onboarding-first-name">First Name</label>
+                                    <input id="onboarding-first-name" name="first_name" value={formData.first_name} onChange={handleChange} type="text" autoComplete="given-name" required />
+                                </div>
+                                <div className="auth-field">
+                                    <label htmlFor="onboarding-last-name">Last Name</label>
+                                    <input id="onboarding-last-name" name="last_name" value={formData.last_name} onChange={handleChange} type="text" autoComplete="family-name" required />
+                                </div>
+                                <div className="auth-field">
+                                    <label htmlFor="onboarding-phone">Phone Number</label>
+                                    <input id="onboarding-phone" name="phone" value={formData.phone} onChange={handleChange} type="tel" autoComplete="tel" placeholder="+1 234 567 890" />
+                                </div>
+                                <div className="auth-field">
+                                    <label htmlFor="onboarding-dob">Date of Birth</label>
+                                    <input id="onboarding-dob" name="date_of_birth" value={formData.date_of_birth} onChange={handleChange} type="date" />
+                                </div>
                             </div>
-                            <div className="form-group">
-                                <label>Last Name</label>
-                                <input name="last_name" value={formData.last_name} onChange={handleChange} type="text" required />
-                            </div>
-                        </div>
+                        </fieldset>
 
-                        <div className="form-row">
-                            <div className="form-group">
-                                <label>Phone Number</label>
-                                <input name="phone" value={formData.phone} onChange={handleChange} type="tel" placeholder="+1 234 567 890" />
+                        <fieldset className="auth-section">
+                            <legend className="auth-section-title">Employment</legend>
+                            <div className="auth-grid">
+                                <div className="auth-field">
+                                    <label htmlFor="onboarding-employee-id">Employee ID</label>
+                                    <input id="onboarding-employee-id" name="employee_id" value={formData.employee_id} onChange={handleChange} type="text" placeholder="EMP-12345" required />
+                                </div>
+                                <div className="auth-field">
+                                    <label htmlFor="onboarding-service-centre">Service Centre <span className="auth-required">*</span></label>
+                                    <ServiceCentreSelect id="onboarding-service-centre" value={formData.service_centre}
+                                        onChange={handleChange} required />
+                                </div>
+                                <div className="auth-field">
+                                    <label htmlFor="onboarding-department">Department</label>
+                                    <input id="onboarding-department" name="department" value={formData.department} onChange={handleChange} type="text" placeholder="Engineering" />
+                                </div>
+                                <div className="auth-field">
+                                    <label htmlFor="onboarding-unit">Unit</label>
+                                    <input id="onboarding-unit" name="unit" value={formData.unit} onChange={handleChange} type="text" placeholder="Frontend" />
+                                </div>
+                                <div className="auth-field">
+                                    <label htmlFor="onboarding-position">Position</label>
+                                    <input id="onboarding-position" name="position" value={formData.position} onChange={handleChange} type="text" placeholder="Developer" />
+                                </div>
+                                <div className="auth-field">
+                                    <label htmlFor="onboarding-grade">Grade</label>
+                                    <input id="onboarding-grade" name="grade" value={formData.grade} onChange={handleChange} type="text" placeholder="L4" />
+                                </div>
                             </div>
-                            <div className="form-group">
-                                <label>Date of Birth</label>
-                                <input name="date_of_birth" value={formData.date_of_birth} onChange={handleChange} type="date" />
+                        </fieldset>
+
+                        <fieldset className="auth-section">
+                            <legend className="auth-section-title">Role and reporting</legend>
+                            <p className="auth-section-hint">Employees are approved by the supervisor they report to.</p>
+                            <div className="auth-grid">
+                                <div className="auth-field">
+                                    <label htmlFor="onboarding-role">Role</label>
+                                    <select id="onboarding-role" name="role" value={formData.role} onChange={handleChange}>
+                                        <option value="employee">Employee</option>
+                                        <option value="supervisor">Supervisor</option>
+                                    </select>
+                                </div>
+
+                                {formData.role === 'employee' && (
+                                    <div className="auth-field">
+                                        <label htmlFor="onboarding-reporting-to">Reporting Supervisor</label>
+                                        <select id="onboarding-reporting-to" name="reporting_to" value={formData.reporting_to} onChange={handleChange} required>
+                                            <option value="">Select Supervisor</option>
+                                            {supervisors.map(sup => (
+                                                <option key={sup.id} value={sup.id}>{sup.name}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                )}
                             </div>
-                        </div>
+                        </fieldset>
 
-                        <div className="form-group">
-                            <label>Employee ID</label>
-                            <input name="employee_id" value={formData.employee_id} onChange={handleChange} type="text" placeholder="EMP-12345" required />
-                        </div>
-
-                        <div className="form-group">
-                            <label htmlFor="onboarding-service-centre">Service Centre <span className="required">*</span></label>
-                            <ServiceCentreSelect id="onboarding-service-centre" value={formData.service_centre}
-                                onChange={handleChange} required />
-                        </div>
-
-                        <div className="form-row">
-                            <div className="form-group">
-                                <label>Department</label>
-                                <input name="department" value={formData.department} onChange={handleChange} type="text" placeholder="Engineering" />
-                            </div>
-                            <div className="form-group">
-                                <label>Unit</label>
-                                <input name="unit" value={formData.unit} onChange={handleChange} type="text" placeholder="Frontend" />
-                            </div>
-                        </div>
-
-                        <div className="form-row">
-                            <div className="form-group">
-                                <label>Position</label>
-                                <input name="position" value={formData.position} onChange={handleChange} type="text" placeholder="Developer" />
-                            </div>
-                            <div className="form-group">
-                                <label>Grade</label>
-                                <input name="grade" value={formData.grade} onChange={handleChange} type="text" placeholder="L4" />
-                            </div>
-                        </div>
-
-                        <div className="form-group">
-                            <label>Role</label>
-                            <select name="role" value={formData.role} onChange={handleChange} className="form-select">
-                                <option value="employee">Employee</option>
-                                <option value="supervisor">Supervisor</option>
-                            </select>
-                        </div>
-
-                        {formData.role === 'employee' && (
-                            <div className="form-group">
-                                <label>Reporting Supervisor</label>
-                                <select name="reporting_to" value={formData.reporting_to} onChange={handleChange} className="form-select" required>
-                                    <option value="">Select Supervisor</option>
-                                    {supervisors.map(sup => (
-                                        <option key={sup.id} value={sup.id}>{sup.name}</option>
-                                    ))}
-                                </select>
-                            </div>
-                        )}
-
-                        <button type="submit" className="btn btn-primary btn-block" disabled={isLoading}>
+                        <button type="submit" className="auth-submit" disabled={isLoading}>
                             {isLoading ? 'Saving...' : 'Complete Setup'}
                         </button>
                     </form>
-                </div>
-            </div>
+                </section>
+            </main>
         </div>
     );
 };

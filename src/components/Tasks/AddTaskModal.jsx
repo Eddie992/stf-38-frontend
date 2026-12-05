@@ -24,7 +24,7 @@ const AddTaskModal = ({ onClose, onCreated }) => {
             showToast('Task added successfully', 'success');
             onCreated();
             onClose();
-        } catch (err) {
+        } catch {
             showToast('Failed to add task', 'error');
         } finally {
             setLoading(false);
@@ -33,16 +33,17 @@ const AddTaskModal = ({ onClose, onCreated }) => {
 
     return (
         <div className="modal-overlay" onClick={onClose}>
-            <div className="modal-box" onClick={e => e.stopPropagation()}>
+            <div className="modal-box" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}>
                 <div className="modal-header">
                     <h2>Add Personal Task</h2>
-                    <button className="modal-close" onClick={onClose} aria-label="Close">✕</button>
+                    <button type="button" className="modal-close" onClick={onClose} aria-label="Close">✕</button>
                 </div>
                 <form onSubmit={handleSubmit} className="modal-form">
                     <div className="form-group">
-                        <label>Title <span className="required">*</span></label>
+                        <label htmlFor="add-task-title">Title <span className="required">*</span></label>
                         <input
                             type="text"
+                            id="add-task-title"
                             name="title"
                             value={form.title}
                             onChange={handleChange}
@@ -52,9 +53,10 @@ const AddTaskModal = ({ onClose, onCreated }) => {
                         />
                     </div>
                     <div className="form-group">
-                        <label>Due Date (optional)</label>
+                        <label htmlFor="add-task-due_date">Due Date (optional)</label>
                         <input
                             type="date"
+                            id="add-task-due_date"
                             name="due_date"
                             value={form.due_date}
                             onChange={handleChange}

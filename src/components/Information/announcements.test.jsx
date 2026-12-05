@@ -206,11 +206,11 @@ describe('Post announcement', () => {
 });
 
 describe('Dashboard announcements', () => {
-    it('has a My Service Centre tab with only my centre\'s posts', async () => {
+    it('has a My service centre segment with only my centre\'s posts', async () => {
         getCommunications.mockResolvedValue([...FEED, comm(4, 'Mzuzu only', 'service_centre', MZU)]);
         wrap(<RecentCommunications />);
         await screen.findByText('Welcome');
-        await userEvent.click(screen.getByRole('button', { name: 'My Service Centre' }));
+        await userEvent.click(screen.getByRole('button', { name: 'My service centre' }));
         expect(screen.getByText('Staff meeting')).toBeInTheDocument();
         expect(screen.queryByText('Mzuzu only')).toBeNull();
         expect(screen.queryByText('Old note')).toBeNull();
