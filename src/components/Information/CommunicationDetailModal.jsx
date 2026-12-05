@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import Badge from '../common/Badge';
+import { audienceLabel } from '../../api/information';
 import Button from '../common/Button';
 import PostCommunicationModal from './PostCommunicationModal';
 import { useAuth } from '../../hooks/useAuth';
@@ -16,7 +17,8 @@ const CommunicationDetailModal = ({ comm, onClose, onUpdated }) => {
     const { user } = useAuth();
     const [showEdit, setShowEdit] = useState(false);
 
-    const isOwner = user?.id === comm.author;
+    // Server decides (author or system admin); fall back to authorship for old payloads.
+    const isOwner = comm.can_edit ?? user?.id === comm.author;
     const isCompany = comm.scope === 'company';
 
     if (showEdit) {
@@ -41,7 +43,7 @@ const CommunicationDetailModal = ({ comm, onClose, onUpdated }) => {
                         <div className="comm-detail-badges">
                             {comm.is_pinned && <Badge variant="yellow">Pinned</Badge>}
                             <Badge variant={isCompany ? 'green' : 'blue'}>
-                                {isCompany ? 'Company-wide' : comm.department || 'Department'}
+                                {audienceLabel(comm)}
                             </Badge>
                         </div>
                     </div>

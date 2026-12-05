@@ -1,5 +1,6 @@
 import React from 'react';
 import Badge from '../common/Badge';
+import { audienceLabel } from '../../api/information';
 
 const formatDate = (dateStr) => {
     if (!dateStr) return '';
@@ -31,7 +32,7 @@ const CommunicationCard = ({ comm, onClick }) => {
                 <div className="comm-badges">
                     {comm.is_pinned && <Badge variant="yellow">Pinned</Badge>}
                     <Badge variant={isCompany ? 'green' : 'blue'}>
-                        {isCompany ? 'Company-wide' : comm.department || 'Department'}
+                        {audienceLabel(comm)}
                     </Badge>
                 </div>
             </div>

@@ -174,3 +174,6 @@
         text-align: center;
     }
 }
+
+.settings-service-centre { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--outline-subtle); }
+.settings-service-centre .form-group select { max-width: 420px; }

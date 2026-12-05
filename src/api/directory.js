@@ -69,6 +69,10 @@ export const exportBranch = async (id, type = 'xlsx') => {
     saveBlob(res.data, filenameFrom(res, `extensions.${type}`));
 };
 
+/** Set the service centre the current user works at. Returns { user }. */
+export const setMyServiceCentre = (branchId) =>
+    axiosInstance.put('user/service-centre/', { service_centre: Number(branchId) }).then(r => r.data);
+
 export const ACCEPTED_FILE_TYPES = '.xlsx,.xlsm,.xls,.ods,.csv,.tsv,.txt';
 
 export const apiError = (err, fallback = 'Something went wrong') => {

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
 import axiosInstance from '../api/axios';
+import ServiceCentreSelect from '../components/Directory/ServiceCentreSelect';
 import { API_ENDPOINTS } from '../utils/constants';
 import './Signup.css';
 
@@ -16,6 +17,7 @@ const INITIAL_FORM = {
     unit: '',
     grade: '',
     employee_id: '',
+    service_centre: '',
     role: 'employee',
     reporting_to: '',
 };
@@ -37,6 +39,7 @@ const Onboarding = () => {
         unit: user?.unit || '',
         grade: user?.grade || '',
         employee_id: user?.employee_id || '',
+        service_centre: user?.service_centre ? String(user.service_centre) : '',
         role: user?.role || 'employee',
         reporting_to: '',
     });
@@ -121,6 +124,12 @@ const Onboarding = () => {
                         <div className="form-group">
                             <label>Employee ID</label>
                             <input name="employee_id" value={formData.employee_id} onChange={handleChange} type="text" placeholder="EMP-12345" required />
+                        </div>
+
+                        <div className="form-group">
+                            <label htmlFor="onboarding-service-centre">Service Centre <span className="required">*</span></label>
+                            <ServiceCentreSelect id="onboarding-service-centre" value={formData.service_centre}
+                                onChange={handleChange} required />
                         </div>
 
                         <div className="form-row">

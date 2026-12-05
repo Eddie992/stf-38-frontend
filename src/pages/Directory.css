@@ -540,3 +540,6 @@
     .branch-page-main { padding: 1rem; }
     .dir-tabs { overflow-x: auto; }
 }
+
+/* Announcement filters */
+.comm-filters { margin-bottom: 1rem; }

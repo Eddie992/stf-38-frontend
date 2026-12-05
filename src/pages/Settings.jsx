@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { User } from 'lucide-react';
 import Tabs from '../components/Settings/Tabs';
 import Button from '../components/common/Button';
+import MyServiceCentreForm from '../components/Directory/MyServiceCentreForm';
+import './Directory.css';
 import { useAuth } from '../hooks/useAuth';
 import axiosInstance from '../api/axios';
 import { API_ENDPOINTS } from '../utils/constants';
@@ -96,7 +98,9 @@ const Settings = () => {
                             </Button>
                         </div>
                     </form>
-                ) : (
+                ) : null}
+                {activeTab === 'profile' && <MyServiceCentreForm />}
+                {activeTab !== 'profile' && (
                     <div className="settings-coming-soon">
                         Settings for <strong>{activeTab}</strong> coming soon...
                     </div>

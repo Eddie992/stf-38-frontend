@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Megaphone, RefreshCw } from 'lucide-react';
 import Badge from '../common/Badge';
-import { getCommunications } from '../../api/information';
+import { getCommunications, audienceLabel } from '../../api/information';
 import { useAuth } from '../../hooks/useAuth';
 
 const formatDate = (dateStr) => {
@@ -25,7 +25,7 @@ const RecentCommunications = () => {
         try {
             const data = await getCommunications();
             setComms(data);
-        } catch (err) {
+        } catch {
             // silently fail
         } finally {
             setLoading(false);
@@ -38,12 +38,11 @@ const RecentCommunications = () => {
     }, []);
 
     const companyComms = comms.filter(c => c.scope === 'company').slice(0, 4);
-    const deptComms = comms
-        .filter(c => c.scope === 'department' &&
-            (!user?.department || c.department === user.department))
+    const centreComms = comms
+        .filter(c => c.scope === 'service_centre' && c.service_centre === user?.service_centre)
         .slice(0, 4);
 
-    const displayed = activeTab === 'company' ? companyComms : deptComms;
+    const displayed = activeTab === 'company' ? companyComms : centreComms;
 
     return (
         <div className="recent-comms-card task-section-card">
@@ -61,7 +60,7 @@ const RecentCommunications = () => {
                     className={`tasks-tab${activeTab === 'dept' ? ' active' : ''}`}
                     onClick={() => setActiveTab('dept')}
                 >
-                    My Department
+                    My Service Centre
                 </button>
                 <div className="tasks-tab-actions">
                     <Link to="/directory?tab=announcements" className="tasks-view-all">View all</Link>
@@ -79,7 +78,11 @@ const RecentCommunications = () => {
             {loading ? (
                 <p className="tasks-empty">Loading...</p>
             ) : displayed.length === 0 ? (
-                <p className="tasks-empty">No communications yet.</p>
+                <p className="tasks-empty">
+                    {activeTab !== 'company' && !user?.service_centre
+                        ? 'Choose your service centre in Settings to see its announcements.'
+                        : 'No announcements yet.'}
+                </p>
             ) : (
                 <div className="recent-comms-list">
                     {displayed.map(comm => (
@@ -88,7 +91,7 @@ const RecentCommunications = () => {
                                 <span className="recent-comm-author">{comm.author_name}</span>
                                 <div className="recent-comm-right">
                                     <Badge variant={comm.scope === 'company' ? 'green' : 'blue'}>
-                                        {comm.scope === 'company' ? 'Company' : comm.department || 'Dept'}
+                                        {comm.scope === 'company' ? 'Company' : audienceLabel(comm)}
                                     </Badge>
                                     <span className="recent-comm-date">{formatDate(comm.created_at)}</span>
                                 </div>

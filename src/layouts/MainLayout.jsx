@@ -5,6 +5,7 @@ import Sidebar from '../components/Sidebar';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../hooks/useAuth';
 import { findNavItem } from '../config/navigation';
+import ServiceCentrePrompt from '../components/Directory/ServiceCentrePrompt';
 import './MainLayout.css';
 
 const MOBILE_BREAKPOINT = 768;
@@ -174,6 +175,7 @@ const MainLayout = () => {
 
                 <main className="main-content">
                     <Outlet />
+                    <ServiceCentrePrompt />
                 </main>
             </div>
         </div>
