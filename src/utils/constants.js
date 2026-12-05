@@ -46,7 +46,6 @@ export const API_ENDPOINTS = {
     // Information
     COMMUNICATIONS: 'information/communications/',
     EMPLOYEES_DIRECTORY: 'information/directory/employees/',
-    EXTENSIONS: 'information/directory/extensions/',
 };
 
 // User Roles

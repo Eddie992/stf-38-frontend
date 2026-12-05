@@ -2,15 +2,12 @@ import React from 'react';
 import { useSearchParams } from 'react-router-dom';
 import BranchDirectory from '../components/Directory/BranchDirectory';
 import CommunicationFeed from '../components/Information/CommunicationFeed';
-import EmployeeDirectory from '../components/Information/EmployeeDirectory';
-import ExtensionLookup from '../components/Information/ExtensionLookup';
 import './Information.css';
 import './Directory.css';
 
 const TABS = [
     { id: 'branches', label: 'Branches' },
     { id: 'announcements', label: 'Announcements' },
-    { id: 'staff', label: 'Staff' },
 ];
 
 const Directory = () => {
@@ -36,12 +33,6 @@ const Directory = () => {
 
             {tab === 'branches' && <BranchDirectory />}
             {tab === 'announcements' && <CommunicationFeed />}
-            {tab === 'staff' && (
-                <div className="dir-staff-layout">
-                    <EmployeeDirectory />
-                    <ExtensionLookup />
-                </div>
-            )}
         </div>
     );
 };

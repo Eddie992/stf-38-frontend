@@ -7,13 +7,6 @@
     margin-top: -0.5rem;
 }
 
-.dir-staff-layout {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-    align-items: start;
-}
-
 .branch-directory {
     display: flex;
     flex-direction: column;
@@ -524,7 +517,6 @@
 .dir-officer-row small { display: block; color: var(--on-surface-muted); font-size: 0.72rem; }
 
 @media (max-width: 768px) {
-    .dir-staff-layout { grid-template-columns: 1fr; }
     .dir-mode { grid-template-columns: 1fr; }
     .branch-grid { grid-template-columns: 1fr; }
     .branch-page-layout { grid-template-columns: 1fr; }
