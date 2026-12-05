@@ -67,8 +67,44 @@ describe('Announcements feed', () => {
     it('labels each announcement with its service centre', async () => {
         getAudiences.mockResolvedValue({ company: false, service_centres: [], home_service_centre: LLW });
         wrap(<CommunicationFeed />);
-        const card = (await screen.findByText('Staff meeting')).closest('.comm-card');
-        expect(within(card).getByText('Lilongwe Service Centre')).toBeInTheDocument();
+        const row = (await screen.findByText('Staff meeting')).closest('button');
+        expect(within(row).getByText(/Lilongwe Service Centre/)).toBeInTheDocument();
+    });
+
+    it('shows each announcement as a calm list row, no coloured badges', async () => {
+        getAudiences.mockResolvedValue({ company: false, service_centres: [], home_service_centre: LLW });
+        getCommunications.mockResolvedValue([comm(1, 'Welcome', 'company', null, { is_pinned: true }), FEED[1]]);
+        const { container } = wrap(<CommunicationFeed />);
+        const list = await screen.findByRole('list');
+        const items = within(list).getAllByRole('listitem');
+        expect(items).toHaveLength(2);
+        const first = within(items[0]).getByRole('button');
+        expect(first).toHaveTextContent('Welcome');
+        expect(first).toHaveTextContent('Sam Okafor');
+        expect(first).toHaveTextContent('Company-wide');
+        expect(within(first).getByLabelText('Pinned')).toBeInTheDocument();
+        expect(within(items[1]).getByRole('button')).toHaveTextContent('SO');      // author initials
+        expect(container.querySelector('.common-badge')).toBeNull();
+        expect(screen.queryByText('Click to read more')).toBeNull();
+    });
+
+    it('opens an announcement from the keyboard', async () => {
+        getAudiences.mockResolvedValue({ company: false, service_centres: [], home_service_centre: LLW });
+        wrap(<CommunicationFeed />);
+        const row = (await screen.findByText('Staff meeting')).closest('button');
+        row.focus();
+        await userEvent.keyboard('{Enter}');
+        const dialog = await screen.findByRole('dialog', { name: 'Staff meeting' });
+        expect(within(dialog).getByText('Staff meeting body')).toBeInTheDocument();
+        expect(within(dialog).getByText(/Lilongwe Service Centre/)).toBeInTheDocument();
+        expect(dialog.querySelector('.common-badge')).toBeNull();
+    });
+
+    it('uses the body as the heading when there is no title', async () => {
+        getAudiences.mockResolvedValue({ company: false, service_centres: [], home_service_centre: LLW });
+        getCommunications.mockResolvedValue([comm(9, '', 'company', null, { body: 'Bank closes at noon' })]);
+        wrap(<CommunicationFeed />);
+        expect(await screen.findByText('Bank closes at noon')).toBeInTheDocument();
     });
 
     it('hides "New Post" from staff who cannot post anywhere', async () => {

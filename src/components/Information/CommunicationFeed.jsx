@@ -8,6 +8,7 @@ import CommunicationDetailModal from './CommunicationDetailModal';
 import { getCommunications, getAudiences } from '../../api/information';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../../context/ToastContext';
+import './Announcements.css';
 
 const CommunicationFeed = () => {
     const { showToast } = useToast();
@@ -70,28 +71,28 @@ const CommunicationFeed = () => {
     return (
         <>
             <Card title="Announcements" actions={postBtn} className="comm-feed-card">
-                <div className="dir-chips comm-filters" role="group" aria-label="Show">
+                <div className="ann-filters" role="group" aria-label="Show">
                     {[
                         ['all', 'All'],
                         ['company', 'Company-wide'],
                         ['mine', user?.service_centre_name || 'My service centre'],
                     ].map(([id, label]) => (
                         <button key={id} type="button" aria-pressed={filter === id}
-                            className={`dir-chip${filter === id ? ' active' : ''}`} onClick={() => setFilter(id)}>
+                            className="ann-filter" onClick={() => setFilter(id)}>
                             {label}
                         </button>
                     ))}
                 </div>
                 {loading ? (
-                    <p className="text-light">Loading announcements...</p>
+                    <p className="ann-empty">Loading announcements...</p>
                 ) : shown.length === 0 ? (
-                    <p className="text-light">
+                    <p className="ann-empty">
                         {filter === 'mine' && !user?.service_centre
                             ? 'Choose your service centre in Settings to see its announcements.'
                             : 'No announcements yet.'}
                     </p>
                 ) : (
-                    <div className="comm-list">
+                    <ul className="ann-list">
                         {shown.map(comm => (
                             <CommunicationCard
                                 key={comm.id}
@@ -99,7 +100,7 @@ const CommunicationFeed = () => {
                                 onClick={() => setSelectedComm(comm)}
                             />
                         ))}
-                    </div>
+                    </ul>
                 )}
             </Card>
 

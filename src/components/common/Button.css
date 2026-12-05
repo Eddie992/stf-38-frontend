@@ -90,15 +90,17 @@
     border-color: transparent;
 }
 
-/* Black: solid dark surface button */
+/* Black: solid dark button. Fixed colours so it stays readable in both
+   themes (it used an undefined token and took the theme's text colour,
+   which made it dark-on-black in light mode). */
 .btn-black {
-    background-color: var(--surface-container, #1a1a1a);
-    color: var(--on-surface);
+    background-color: #1a1a1a;
+    color: #ffffff;
     border-color: var(--outline-subtle);
 }
 
 .btn-black:hover:not(:disabled) {
-    background-color: var(--surface-highest);
+    background-color: #262626;
 }
 
 /* Outline-black: transparent with border */

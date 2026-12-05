@@ -1,45 +1,40 @@
 import React from 'react';
-import Badge from '../common/Badge';
+import { ChevronRight, Globe, Building2, Users, Pin } from 'lucide-react';
 import { audienceLabel } from '../../api/information';
+import { relativeDate } from '../../utils/relativeDate';
 
-const formatDate = (dateStr) => {
-    if (!dateStr) return '';
-    return new Date(dateStr).toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-    });
-};
+const initials = (name = '') =>
+    name.split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
 
-const truncate = (text, max = 160) =>
-    text && text.length > max ? text.slice(0, max) + '…' : text;
+const AUDIENCE_ICON = { company: Globe, service_centre: Building2, department: Users };
 
+/** One announcement as a quiet, scannable list row. The whole row opens it. */
 const CommunicationCard = ({ comm, onClick }) => {
-    const isCompany = comm.scope === 'company';
+    const AudienceIcon = AUDIENCE_ICON[comm.scope] || Users;
+    const preview = (comm.body || '').replace(/\s+/g, ' ').trim();
+    const heading = comm.title || preview;
 
     return (
-        <div
-            className={`comm-card ${comm.is_pinned ? 'comm-pinned' : ''} ${onClick ? 'comm-card-clickable' : ''}`}
-            onClick={onClick}
-            role={onClick ? 'button' : undefined}
-        >
-            <div className="comm-card-header">
-                <div className="comm-meta">
-                    <span className="comm-author">{comm.author_name || 'Unknown'}</span>
-                    <span className="comm-dot">·</span>
-                    <span className="comm-date">{formatDate(comm.created_at)}</span>
-                </div>
-                <div className="comm-badges">
-                    {comm.is_pinned && <Badge variant="yellow">Pinned</Badge>}
-                    <Badge variant={isCompany ? 'green' : 'blue'}>
-                        {audienceLabel(comm)}
-                    </Badge>
-                </div>
-            </div>
-            {comm.title && <h4 className="comm-title">{comm.title}</h4>}
-            <p className="comm-body">{truncate(comm.body)}</p>
-            {onClick && <p className="comm-view-hint">Click to read more</p>}
-        </div>
+        <li className="ann-item">
+            <button type="button" className="ann-row" onClick={onClick}>
+                <span className="ann-avatar" aria-hidden="true">{initials(comm.author_name)}</span>
+                <span className="ann-main">
+                    <span className="ann-title">
+                        {comm.is_pinned && <Pin size={13} className="ann-pin" aria-label="Pinned" />}
+                        <span className="ann-title-text">{heading}</span>
+                    </span>
+                    {comm.title && preview && <span className="ann-preview">{preview}</span>}
+                    <span className="ann-meta">
+                        <span>{comm.author_name || 'Unknown'}</span>
+                        <span aria-hidden="true">·</span>
+                        <time dateTime={comm.created_at}>{relativeDate(comm.created_at)}</time>
+                        <span aria-hidden="true">·</span>
+                        <span className="ann-audience"><AudienceIcon size={12} aria-hidden="true" /> {audienceLabel(comm)}</span>
+                    </span>
+                </span>
+                <ChevronRight size={16} className="ann-chevron" aria-hidden="true" />
+            </button>
+        </li>
     );
 };
 

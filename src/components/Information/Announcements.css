@@ -1,0 +1,154 @@
+/* ============================================================
+   ANNOUNCEMENTS: quiet list (replaces the coloured cards)
+   ============================================================ */
+.ann-filters {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    background: var(--surface-low);
+    border: 1px solid var(--outline-subtle);
+    border-radius: var(--radius-md);
+    margin-bottom: 0.75rem;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.ann-filter {
+    background: none;
+    border: none;
+    border-radius: calc(var(--radius-md) - 3px);
+    padding: 0.35rem 0.8rem;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--on-surface-muted);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.ann-filter:hover { color: var(--on-surface); }
+
+.ann-filter[aria-pressed='true'] {
+    background: var(--surface-bright);
+    color: var(--on-surface);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.ann-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.ann-item + .ann-item { border-top: 1px solid var(--outline-subtle); }
+
+.ann-row {
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.875rem;
+    padding: 0.875rem 0.5rem;
+    background: none;
+    border: none;
+    border-radius: var(--radius-md);
+    text-align: left;
+    font: inherit;
+    color: var(--on-surface);
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.ann-row:hover { background: var(--surface-low); }
+.ann-row:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+
+.ann-avatar {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-highest);
+    color: var(--on-surface-muted);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.ann-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.ann-title {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.ann-title-text,
+.ann-preview {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ann-pin { flex-shrink: 0; color: var(--on-surface-muted); transform: rotate(35deg); }
+
+.ann-preview {
+    font-size: 0.8rem;
+    color: var(--on-surface-muted);
+}
+
+.ann-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 0.15rem;
+    font-size: 0.72rem;
+    color: var(--on-surface-muted);
+}
+
+.ann-audience { display: inline-flex; align-items: center; gap: 0.25rem; }
+
+.ann-chevron {
+    flex-shrink: 0;
+    align-self: center;
+    color: var(--outline);
+    transition: color 0.15s, transform 0.15s;
+}
+
+.ann-row:hover .ann-chevron { color: var(--on-surface-muted); transform: translateX(2px); }
+
+.ann-empty {
+    color: var(--on-surface-muted);
+    font-size: 0.85rem;
+    padding: 2rem 0.5rem;
+    text-align: center;
+}
+
+/* Detail dialog: plain meta line instead of coloured badges */
+.ann-detail-meta {
+    margin-bottom: 1rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--outline-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.78rem;
+    color: var(--on-surface-muted);
+}
+
+.ann-detail-meta .ann-audience { color: var(--on-surface-muted); }
+
+.modal-overlay.ann-overlay { backdrop-filter: none; background: rgba(0, 0, 0, 0.45); }
+.comm-detail-modal .modal-header h2 { padding-right: 1rem; line-height: 1.35; }
