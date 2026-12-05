@@ -49,7 +49,8 @@ describe('BranchDirectory', () => {
         await screen.findByText('Capital City Service Centre');
         await userEvent.type(screen.getByLabelText('Search branches'), 'forex');
         await waitFor(() => expect(getBranches).toHaveBeenLastCalledWith({ q: 'forex' }));
-        expect(screen.getByTestId('location')).toHaveTextContent('/directory?q=forex');
+        // URL updates on the next render after the debounced search fires.
+        await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/directory?q=forex'));
     });
 
     it('filters by region', async () => {
