@@ -1,5 +1,15 @@
-# SITE_ADDRESS: ":80" serves plain HTTP on the server IP.
-# A domain (e.g. "stf38.example.com") turns on automatic HTTPS via Let's Encrypt.
+# STF38 web container: serves the React build and proxies the API.
+# It sits BEHIND the server's shared edge proxy, which owns ports 80/443 and HTTPS,
+# so this only listens on plain :80 inside Docker.
+{
+	servers {
+		# Keep the client IP and https scheme that the edge proxy reports
+		# (X-Forwarded-For / -Proto). Without this Caddy would overwrite them and
+		# Django would see every request as http from the edge's IP.
+		trusted_proxies static private_ranges
+	}
+}
+
 {$SITE_ADDRESS::80} {
 	encode zstd gzip
 
