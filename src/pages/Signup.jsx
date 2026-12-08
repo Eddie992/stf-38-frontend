@@ -3,8 +3,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import { BarChart2 } from 'lucide-react';
 import axiosInstance from '../api/axios';
 import { API_ENDPOINTS } from '../utils/constants';
-import AmbientGlow from '../components/common/AmbientGlow';
-import { useAmbientGlow } from '../hooks/useAmbientGlow';
+import AshParticles from '../components/common/AshParticles';
+import { useAshParticles } from '../hooks/useAshParticles';
 import './Login.css';
 import './Signup.css';
 
@@ -21,7 +21,7 @@ const Logo = () => (
 
 const Signup = () => {
     const asideRef = useRef(null);
-    useAmbientGlow(asideRef);
+    useAshParticles(asideRef);
     const [formData, setFormData] = useState({
         email: '',
         first_name: '',
@@ -73,7 +73,7 @@ const Signup = () => {
     return (
         <div className="auth-page">
             <aside className="auth-aside" ref={asideRef}>
-                <AmbientGlow />
+                <AshParticles />
                 <Logo />
                 <div className="auth-brand">
                     <h2 className="auth-headline">

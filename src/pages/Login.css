@@ -25,12 +25,12 @@
     background: var(--surface-low);
     border-right: 1px solid var(--outline-subtle);
     min-width: 0;
-    position: relative;      /* hosts the ambient glow layer */
+    position: relative;      /* hosts the ash particle canvas */
     overflow: hidden;
     isolation: isolate;
 }
 
-/* The brand panel stays dark in both themes (the glow is made for dark). */
+/* The brand panel stays dark in both themes (the ash effect is made for dark). */
 [data-theme='light'] .auth-aside {
     color-scheme: dark;
     --surface-low: #0a0a0a;
@@ -43,7 +43,7 @@
 }
 
 /* Content sits above the glow layer. */
-.auth-aside > :not(.ambient-glow) { position: relative; z-index: 1; }
+.auth-aside > :not(.ash-particles) { position: relative; z-index: 1; }
 
 .auth-logo {
     display: inline-flex;
