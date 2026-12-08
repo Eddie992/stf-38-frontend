@@ -27,8 +27,8 @@ const ExtensionFormModal = ({ branch, extension, onClose, onSaved }) => {
         try {
             const { level, ...rest } = form;
             const payload = level ? { ...rest, level: Number(level) } : rest;
-            if (editing) await updateExtension(branch.id, extension.id, payload);
-            else await addExtension(branch.id, payload);
+            if (editing) await updateExtension(branch.public_id, extension.id, payload);
+            else await addExtension(branch.public_id, payload);
             showToast(editing ? 'Extension updated' : `Added ${form.position.trim()}`, 'success');
             onSaved();
             if (addAnother) setForm({ position: '', extension: '', notes: '', level: '' });

@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ToastProvider } from '../../context/ToastContext';
+import { BRANCH_PID } from '../../test/render';
 
 vi.mock('../../api/directory', async (orig) => ({
     ...(await orig()),
@@ -13,7 +14,7 @@ vi.mock('../../api/directory', async (orig) => ({
 import { addExtension, updateExtension } from '../../api/directory';
 import ExtensionFormModal from './ExtensionFormModal';
 
-const branch = { id: 7, name: 'Capital City Service Centre' };
+const branch = { id: 7, public_id: BRANCH_PID, name: 'Capital City Service Centre' };
 const setup = (extension = null) => {
     const onClose = vi.fn();
     const onSaved = vi.fn();
@@ -30,7 +31,7 @@ describe('ExtensionFormModal', () => {
         await userEvent.type(screen.getByPlaceholderText('e.g. Service Centre Manager'), 'Teller 1');
         await userEvent.type(screen.getByPlaceholderText('e.g. 2101'), '2120');
         await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-        await waitFor(() => expect(addExtension).toHaveBeenCalledWith(7, { position: 'Teller 1', extension: '2120', notes: '' }));
+        await waitFor(() => expect(addExtension).toHaveBeenCalledWith(BRANCH_PID, { position: 'Teller 1', extension: '2120', notes: '' }));
         expect(onSaved).toHaveBeenCalled();
         expect(onClose).toHaveBeenCalled();
     });
@@ -54,7 +55,7 @@ describe('ExtensionFormModal', () => {
         await userEvent.clear(ext);
         await userEvent.type(ext, '2131');
         await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-        await waitFor(() => expect(updateExtension).toHaveBeenCalledWith(7, 2, { position: 'Forex Desk', extension: '2131', notes: '' }));
+        await waitFor(() => expect(updateExtension).toHaveBeenCalledWith(BRANCH_PID, 2, { position: 'Forex Desk', extension: '2131', notes: '' }));
     });
 
     it('shows validation errors from the server', async () => {
@@ -75,7 +76,7 @@ describe('ExtensionFormModal', () => {
         await userEvent.type(screen.getByPlaceholderText('e.g. 2101'), '2130');
         await userEvent.selectOptions(screen.getByLabelText('Level'), 'Leadership');
         await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-        await waitFor(() => expect(addExtension).toHaveBeenCalledWith(7, { position: 'Forex Desk', extension: '2130', notes: '', level: 2 }));
+        await waitFor(() => expect(addExtension).toHaveBeenCalledWith(BRANCH_PID, { position: 'Forex Desk', extension: '2130', notes: '', level: 2 }));
     });
 
     it('amending shows and can change the current level', async () => {
@@ -85,6 +86,6 @@ describe('ExtensionFormModal', () => {
         expect(screen.queryByRole('option', { name: /Automatic/ })).toBeNull();
         await userEvent.selectOptions(screen.getByLabelText('Level'), 'Leadership');
         await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-        await waitFor(() => expect(updateExtension).toHaveBeenCalledWith(7, 5, { position: 'Teller 1', extension: '2120', notes: '', level: 2 }));
+        await waitFor(() => expect(updateExtension).toHaveBeenCalledWith(BRANCH_PID, 5, { position: 'Teller 1', extension: '2120', notes: '', level: 2 }));
     });
 });

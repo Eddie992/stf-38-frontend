@@ -5,7 +5,7 @@ import { Building2, MapPin, Phone, ShieldCheck } from 'lucide-react';
 const BranchCard = ({ branch, from = '' }) => {
     const count = branch.extension_count;
     return (
-        <Link to={`/directory/branches/${branch.id}`} state={{ from }} className="branch-card">
+        <Link to={`/directory/branches/${branch.public_id}`} state={{ from }} className="branch-card">
             <div className="branch-card-top">
                 <span className="branch-card-icon"><Building2 size={18} /></span>
                 {branch.can_edit && (

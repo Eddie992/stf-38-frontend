@@ -24,9 +24,9 @@ const BackLink = () => {
     );
 };
 
-/** Full page for one branch: /directory/branches/:id */
+/** Full page for one branch: /directory/branches/:publicId (a UUID, never the integer id) */
 const BranchDetail = () => {
-    const { id } = useParams();
+    const { publicId } = useParams();
     const { showToast } = useToast();
     const [branch, setBranch] = useState(null);
     const [status, setStatus] = useState('loading');   // loading | ready | notfound | error
@@ -37,13 +37,13 @@ const BranchDetail = () => {
     const [confirmDelete, setConfirmDelete] = useState(null);
 
     const load = useCallback(() => {
-        return getBranch(id)
+        return getBranch(publicId)
             .then(b => { setBranch(b); setStatus('ready'); })
             .catch(err => {
                 if (err?.response?.status === 404) setStatus('notfound');
                 else { setStatus('error'); showToast(apiError(err, 'Could not load branch'), 'error'); }
             });
-    }, [id, showToast]);
+    }, [publicId, showToast]);
 
     useEffect(() => { setStatus('loading'); load(); }, [load]);
 
@@ -75,7 +75,7 @@ const BranchDetail = () => {
         const next = LEVELS.flatMap(l => (l.value === ext.level ? swapped : all.filter(e => e.level === l.value)));
         setBranch(b => ({ ...b, extensions: next }));             // instant feedback
         try {
-            const saved = await reorderExtensions(branch.id, next.map(e => e.id));
+            const saved = await reorderExtensions(branch.public_id, next.map(e => e.id));
             setBranch(b => ({ ...b, extensions: saved }));
         } catch (err) {
             showToast(apiError(err, 'Could not save the new order'), 'error');
@@ -87,7 +87,7 @@ const BranchDetail = () => {
         const ext = confirmDelete;
         setConfirmDelete(null);
         try {
-            await deleteExtension(branch.id, ext.id);
+            await deleteExtension(branch.public_id, ext.id);
             showToast(`Removed ${ext.position}`, 'success');
             load();
         } catch (err) {
@@ -144,7 +144,7 @@ const BranchDetail = () => {
                                 </>
                             )}
                             {hasExtensions && (
-                                <Button size="sm" variant="ghost" icon={<Download size={14} />} onClick={() => exportBranch(branch.id)}>Export</Button>
+                                <Button size="sm" variant="ghost" icon={<Download size={14} />} onClick={() => exportBranch(branch.public_id)}>Export</Button>
                             )}
                         </div>
                     </div>

@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { BarChart2 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import AmbientGlow from '../components/common/AmbientGlow';
+import { useAmbientGlow } from '../hooks/useAmbientGlow';
 import './Login.css';
 
 const TAGLINE = 'Time, tasks and directory for NBM service centres.';
@@ -16,6 +18,8 @@ const Logo = () => (
 );
 
 const Login = () => {
+    const asideRef = useRef(null);
+    useAmbientGlow(asideRef);
     const [credentials, setCredentials] = useState({ email: '', password: '' });
     const [error, setError] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
@@ -47,7 +51,8 @@ const Login = () => {
 
     return (
         <div className="auth-page">
-            <aside className="auth-aside">
+            <aside className="auth-aside" ref={asideRef}>
+                <AmbientGlow />
                 <Logo />
                 <div className="auth-brand">
                     <h2 className="auth-headline">

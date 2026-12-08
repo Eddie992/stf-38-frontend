@@ -15,14 +15,14 @@ const OfficersModal = ({ branch, onClose, onSaved }) => {
     const [error, setError] = useState('');
 
     useEffect(() => {
-        getOfficers(branch.id)
+        getOfficers(branch.public_id)
             .then(d => {
                 setCandidates(d.candidates);
                 setSelected(new Set(d.officers.map(o => o.user_id)));
             })
             .catch(err => setError(apiError(err, 'Could not load users')))
             .finally(() => setLoading(false));
-    }, [branch.id]);
+    }, [branch.public_id]);
 
     const visible = useMemo(() => {
         const q = query.trim().toLowerCase();
@@ -38,7 +38,7 @@ const OfficersModal = ({ branch, onClose, onSaved }) => {
     const save = async () => {
         setSaving(true);
         try {
-            await setOfficers(branch.id, [...selected]);
+            await setOfficers(branch.public_id, [...selected]);
             showToast('Branch officers updated', 'success');
             onSaved();
             onClose();

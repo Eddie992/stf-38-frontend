@@ -1,7 +1,8 @@
 import axiosInstance from './axios';
 
 const BASE = 'directory/';
-const branch = (id) => `${BASE}branches/${id}/`;
+// Branches are addressed by their public UUID (branch.public_id), never the integer id.
+const branch = (publicId) => `${BASE}branches/${publicId}/`;
 
 export const getBranches = (params = {}) =>
     axiosInstance.get(`${BASE}branches/`, { params }).then(r => r.data);

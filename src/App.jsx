@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { HashRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { useAuth } from './hooks/useAuth';
 import { ToastProvider } from './context/ToastContext';
@@ -104,7 +104,7 @@ function App() {
                 <Route path="/settings" element={<Settings />} />
                 <Route path="/team-management" element={<TeamManagement />} />
                 <Route path="/directory" element={<Directory />} />
-                <Route path="/directory/branches/:id" element={<BranchDetail />} />
+                <Route path="/directory/branches/:publicId" element={<BranchDetail />} />
                 {/* Old links and bookmarks */}
                 <Route path="/information" element={<Navigate to="/directory" replace />} />
 

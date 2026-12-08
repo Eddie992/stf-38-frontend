@@ -32,8 +32,12 @@ export const ext = (id, position, extension, level, notes = '') => ({
     updated_by_name: null, updated_at: '2026-12-05T08:00:00Z',
 });
 
+/** Public UUID of the fixture branch (URLs and API calls must use this, never `id`). */
+export const BRANCH_PID = '5cab1b35-22b7-4f3c-86db-a0c3136f1f52';
+
 export const branchFixture = (overrides = {}) => ({
     id: 7,
+    public_id: BRANCH_PID,
     name: 'Capital City Service Centre',
     kind: 'service_centre',
     town: 'Lilongwe',

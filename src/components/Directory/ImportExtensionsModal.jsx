@@ -34,7 +34,7 @@ const ImportExtensionsModal = ({ branch, onClose, onImported }) => {
         setBusy(true);
         setError('');
         try {
-            setPreview(await importExtensions(branch.id, file, { mode, dryRun: true }));
+            setPreview(await importExtensions(branch.public_id, file, { mode, dryRun: true }));
         } catch (err) {
             setError(apiError(err, 'Could not read the file'));
         } finally {
@@ -45,7 +45,7 @@ const ImportExtensionsModal = ({ branch, onClose, onImported }) => {
     const commit = async () => {
         setBusy(true);
         try {
-            const res = await importExtensions(branch.id, file, { mode, dryRun: false });
+            const res = await importExtensions(branch.public_id, file, { mode, dryRun: false });
             const s = res.summary;
             showToast(`Imported: ${s.created} new, ${s.updated} changed${s.removed ? `, ${s.removed} removed` : ''}`, 'success');
             onImported();

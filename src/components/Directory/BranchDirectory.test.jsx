@@ -2,7 +2,7 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { renderAt, branchFixture } from '../../test/render';
+import { renderAt, branchFixture, BRANCH_PID } from '../../test/render';
 
 vi.mock('../../api/directory', async (orig) => ({ ...(await orig()), getBranches: vi.fn() }));
 
@@ -39,9 +39,9 @@ describe('BranchDirectory', () => {
     it('opens a branch as its own page', async () => {
         renderAt(<BranchDirectory />, { path: '/directory', entries: ['/directory'] });
         const card = (await screen.findByText('Capital City Service Centre')).closest('a');
-        expect(card).toHaveAttribute('href', '/directory/branches/7');
+        expect(card).toHaveAttribute('href', `/directory/branches/${BRANCH_PID}`);
         await userEvent.click(card);
-        expect(screen.getByTestId('location')).toHaveTextContent('/directory/branches/7');
+        expect(screen.getByTestId('location')).toHaveTextContent(`/directory/branches/${BRANCH_PID}`);
     });
 
     it('searches as you type and keeps the search in the URL', async () => {

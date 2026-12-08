@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ToastProvider } from '../../context/ToastContext';
+import { BRANCH_PID } from '../../test/render';
 
 vi.mock('../../api/directory', async (orig) => ({
     ...(await orig()),
@@ -13,7 +14,7 @@ vi.mock('../../api/directory', async (orig) => ({
 import { importExtensions, downloadTemplate } from '../../api/directory';
 import ImportExtensionsModal from './ImportExtensionsModal';
 
-const branch = { id: 7, name: 'Capital City Service Centre' };
+const branch = { id: 7, public_id: BRANCH_PID, name: 'Capital City Service Centre' };
 const preview = (summary = {}, extra = {}) => ({
     dry_run: true,
     rows: [
@@ -59,7 +60,7 @@ describe('ImportExtensionsModal', () => {
         await userEvent.upload(input, file);
         await userEvent.click(screen.getByRole('button', { name: 'Preview' }));
 
-        expect(importExtensions).toHaveBeenLastCalledWith(7, file, { mode: 'merge', dryRun: true });
+        expect(importExtensions).toHaveBeenLastCalledWith(BRANCH_PID, file, { mode: 'merge', dryRun: true });
         expect(await screen.findByText('1 new')).toBeInTheDocument();
         expect(screen.getByText('1 changed')).toBeInTheDocument();
         expect(screen.getByText(/Line 7:/)).toBeInTheDocument();
@@ -67,7 +68,7 @@ describe('ImportExtensionsModal', () => {
         expect(onImported).not.toHaveBeenCalled();
 
         await userEvent.click(screen.getByRole('button', { name: 'Confirm 2 changes' }));
-        await waitFor(() => expect(importExtensions).toHaveBeenLastCalledWith(7, file, { mode: 'merge', dryRun: false }));
+        await waitFor(() => expect(importExtensions).toHaveBeenLastCalledWith(BRANCH_PID, file, { mode: 'merge', dryRun: false }));
         expect(onImported).toHaveBeenCalled();
         expect(onClose).toHaveBeenCalled();
     });
@@ -78,7 +79,7 @@ describe('ImportExtensionsModal', () => {
         await userEvent.upload(input, file);
         await userEvent.click(screen.getByRole('radio', { name: /Replace all/ }));
         await userEvent.click(screen.getByRole('button', { name: 'Preview' }));
-        expect(importExtensions).toHaveBeenLastCalledWith(7, file, { mode: 'replace', dryRun: true });
+        expect(importExtensions).toHaveBeenLastCalledWith(BRANCH_PID, file, { mode: 'replace', dryRun: true });
         expect(await screen.findByText('Old Desk')).toBeInTheDocument();
         expect(screen.getByText('1 removed')).toBeInTheDocument();
     });

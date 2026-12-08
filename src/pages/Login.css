@@ -25,7 +25,25 @@
     background: var(--surface-low);
     border-right: 1px solid var(--outline-subtle);
     min-width: 0;
+    position: relative;      /* hosts the ambient glow layer */
+    overflow: hidden;
+    isolation: isolate;
 }
+
+/* The brand panel stays dark in both themes (the glow is made for dark). */
+[data-theme='light'] .auth-aside {
+    color-scheme: dark;
+    --surface-low: #0a0a0a;
+    --surface-highest: #262626;
+    --on-surface: #ffffff;
+    --on-surface-muted: #adaaaa;
+    --outline-subtle: rgba(72, 72, 71, 0.15);
+    background: var(--surface-low);
+    color: var(--on-surface);
+}
+
+/* Content sits above the glow layer. */
+.auth-aside > :not(.ambient-glow) { position: relative; z-index: 1; }
 
 .auth-logo {
     display: inline-flex;

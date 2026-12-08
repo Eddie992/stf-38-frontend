@@ -2,7 +2,7 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen, within, waitFor, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { renderAt, branchFixture } from '../test/render';
+import { renderAt, branchFixture, BRANCH_PID } from '../test/render';
 
 vi.mock('../api/directory', async (orig) => ({
     ...(await orig()),
@@ -15,8 +15,8 @@ vi.mock('../api/directory', async (orig) => ({
 import { getBranch, deleteExtension, reorderExtensions } from '../api/directory';
 import BranchDetail from './BranchDetail';
 
-const open = (entry = '/directory/branches/7') =>
-    renderAt(<BranchDetail />, { path: '/directory/branches/:id', entries: [entry] });
+const open = (entry = `/directory/branches/${BRANCH_PID}`) =>
+    renderAt(<BranchDetail />, { path: '/directory/branches/:publicId', entries: [entry] });
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -26,7 +26,7 @@ describe('BranchDetail page', () => {
         open();
         expect(await screen.findByRole('heading', { level: 1, name: 'Capital City Service Centre' })).toBeInTheDocument();
         expect(document.querySelector('.modal-overlay')).toBeNull();
-        expect(getBranch).toHaveBeenCalledWith('7');
+        expect(getBranch).toHaveBeenCalledWith(BRANCH_PID);
     });
 
     it('lists manager first, then leadership, then staff, with extensions', async () => {
@@ -101,7 +101,7 @@ describe('BranchDetail page', () => {
         await userEvent.click(await screen.findByRole('button', { name: 'Remove Forex Desk' }));
         expect(deleteExtension).not.toHaveBeenCalled();
         await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
-        await waitFor(() => expect(deleteExtension).toHaveBeenCalledWith(7, 2));
+        await waitFor(() => expect(deleteExtension).toHaveBeenCalledWith(BRANCH_PID, 2));
         expect(await screen.findByText('Removed Forex Desk')).toBeInTheDocument();
         expect(getBranch).toHaveBeenCalledTimes(2);
     });
@@ -120,7 +120,7 @@ describe('BranchDetail page', () => {
 
     it('goes back to the list with the same filters', async () => {
         getBranch.mockResolvedValue(branchFixture());
-        open({ pathname: '/directory/branches/7', state: { from: 'q=kas&region=Central' } });
+        open({ pathname: `/directory/branches/${BRANCH_PID}`, state: { from: 'q=kas&region=Central' } });
         const back = await screen.findByRole('link', { name: /All branches/ });
         expect(back).toHaveAttribute('href', '/directory?q=kas&region=Central');
     });
@@ -141,7 +141,7 @@ describe('BranchDetail page', () => {
             reorderExtensions.mockResolvedValue(reordered);
             open();
             await userEvent.click(await screen.findByRole('button', { name: 'Move Operations Manager down' }));
-            expect(reorderExtensions).toHaveBeenCalledWith(7, [1, 4, 3, 2, 5]);
+            expect(reorderExtensions).toHaveBeenCalledWith(BRANCH_PID, [1, 4, 3, 2, 5]);
             const names = within(screen.getByRole('table')).getAllByText(/Manager|Supervisor/).map(n => n.textContent);
             expect(names).toEqual(['Service Centre Manager', 'Service Centre Manager', 'Customer Service Supervisor', 'Operations Manager']);
             expect(ids(reordered)).toEqual([1, 4, 3, 2, 5]);
