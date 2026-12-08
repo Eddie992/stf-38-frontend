@@ -3,8 +3,9 @@
  * Pure functions (no DOM, injectable randomness) so the behaviour is testable.
  *
  * Idle: specks rise slowly and sway, shimmering, wrapping around the edges.
- * Mouse over the panel: specks near the cursor are pulled in and swirl around it;
- * far specks barely notice. Mouse gone: the swirl fades and they drift apart.
+ * Mouse over the panel: specks within SETTINGS.radius are pulled toward the cursor
+ * and circle it, so a loose cloud gathers and follows it around; far specks don't react.
+ * Mouse gone: the swirl fades and they drift apart.
  */
 
 export const ASH_COLOR = '222, 219, 214';      // warm grey-white, used as rgba(ASH_COLOR, a)
@@ -13,11 +14,12 @@ export const SETTINGS = {
     density: 1 / 5200,      // specks per px² of panel
     min: 80,
     max: 220,
-    radius: 170,            // px around the cursor that feels the swirl
-    pull: 38,               // px/s² toward the cursor at the centre of the swirl
-    swirl: 55,              // px/s² sideways (the circular motion)
-    damping: 1.6,           // per second: how quickly extra speed bleeds away
-    maxSpeed: 90,           // px/s cap so nothing streaks
+    radius: 260,            // px around the cursor that feels the pull
+    pull: 260,              // px/s² toward the cursor: strong enough that a cloud follows it
+    core: 50,               // px: inside this the pull becomes a soft push (loose cloud, not a ball)
+    swirl: 45,              // px/s² sideways (the circular motion around the cursor)
+    damping: 2.5,           // per second: how quickly extra speed bleeds away
+    maxSpeed: 180,          // px/s cap so nothing streaks (high enough to keep up)
 };
 
 /** Number of specks for a panel of w x h px. */
@@ -58,11 +60,15 @@ export function stepParticle(p, dt, t, w, h, cursor, engage) {
         const dy = cursor.y - p.y;
         const d = Math.hypot(dx, dy) || 1;
         if (d < SETTINGS.radius) {
-            const f = (1 - d / SETTINGS.radius) * engage;
+            const q = d / SETTINGS.radius;
+            const f = (1 - q * q) * engage;   // stays strong across most of the radius
             const nx = dx / d;
             const ny = dy / d;
-            p.vx += (nx * SETTINGS.pull - ny * SETTINGS.swirl) * f * dt;
-            p.vy += (ny * SETTINGS.pull + nx * SETTINGS.swirl) * f * dt;
+            // Inside the core the pull turns into a gentle push, so the specks
+            // form a loose cloud around the cursor instead of a tight ball.
+            const radial = d < SETTINGS.core ? -(1 - d / SETTINGS.core) : 1;
+            p.vx += (nx * SETTINGS.pull * radial - ny * SETTINGS.swirl) * f * dt;
+            p.vy += (ny * SETTINGS.pull * radial + nx * SETTINGS.swirl) * f * dt;
         }
     }
     // Extra velocity decays back to plain drifting.

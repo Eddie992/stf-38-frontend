@@ -79,3 +79,45 @@ describe('ashMotion', () => {
         }
     });
 });
+
+describe('ashMotion: following the mouse', () => {
+    const sim = (ps, cursor, seconds, t0 = 0) => {
+        for (let i = 0; i < seconds * 60; i++) {
+            ps.forEach((p) => stepParticle(p, 1 / 60, t0 + i / 60, W, H, cursor, 1));
+        }
+    };
+    const within = (ps, c, r) => ps.filter((p) => Math.hypot(p.x - c.x, p.y - c.y) < r).length;
+    const centroid = (ps) => ({
+        x: ps.reduce((s, p) => s + p.x, 0) / ps.length,
+        y: ps.reduce((s, p) => s + p.y, 0) / ps.length,
+    });
+
+    it('the cloud stays loose: specks keep some distance from the cursor itself', () => {
+        const ps = createParticles(W, H, seeded(9));
+        const c = { x: 300, y: 400 };
+        sim(ps, c, 4);
+        const near = ps.map((p) => Math.hypot(p.x - c.x, p.y - c.y)).filter((d) => d < SETTINGS.radius).sort((a, b) => a - b);
+        expect(near[near.length >> 1]).toBeGreaterThan(SETTINGS.core * 0.5);   // median not collapsed onto the cursor
+    });
+
+    it('a cloud gathers around a resting cursor', () => {
+        const ps = createParticles(W, H, seeded(7));
+        const c = { x: 300, y: 400 };
+        const before = within(ps, c, 120);
+        sim(ps, c, 3);
+        expect(within(ps, c, 120)).toBeGreaterThan(before * 1.5);
+    });
+
+    it('the cloud follows when the cursor moves', () => {
+        const ps = createParticles(W, H, seeded(8));
+        const a = { x: 220, y: 420 };
+        const b = { x: 400, y: 380 };
+        sim(ps, a, 3);
+        const cloud = ps.filter((p) => Math.hypot(p.x - a.x, p.y - a.y) < 120);
+        const start = centroid(cloud);
+        sim(ps, b, 3, 3);
+        const end = centroid(cloud);
+        // The same specks moved most of the way toward the new cursor position.
+        expect(Math.hypot(end.x - b.x, end.y - b.y)).toBeLessThan(0.5 * Math.hypot(start.x - b.x, start.y - b.y));
+    });
+});
