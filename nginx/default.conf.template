@@ -1,0 +1,57 @@
+# STF38 web container (Nginx): serves the React build and proxies the Django API.
+# It sits BEHIND the server's shared edge Nginx, which owns ports 80/443 and HTTPS,
+# so it only listens on plain :80 inside Docker.
+# ${API_UPSTREAM} is filled in at container start by the nginx image (envsubst).
+
+# Scheme the visitor used, as reported by the edge proxy (falls back to our own).
+map $http_x_forwarded_proto $forwarded_proto {
+    default $http_x_forwarded_proto;
+    ""      $scheme;
+}
+
+server {
+    listen 80;
+    server_name _;
+    server_tokens off;
+
+    root /usr/share/nginx/html;
+    client_max_body_size 10m;          # extension file uploads are capped at 5 MB
+
+    # Look up the api container at request time (Docker's DNS), not once at start:
+    # nginx then survives the api being down and follows it when it is recreated.
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $api_upstream http://${API_UPSTREAM};
+
+    gzip on;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_proxied any;
+    gzip_types text/css application/javascript application/json image/svg+xml text/plain;
+
+    # API, Django admin and its static files -> gunicorn.
+    location ~ ^/(api|admin|static)(/|$) {
+        proxy_pass $api_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        # Appends the edge's IP: "client, edge" -> Django reads the client (NUM_PROXIES=2).
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $forwarded_proto;
+        proxy_read_timeout 60s;
+        include /etc/nginx/snippets/security-headers.conf;
+    }
+
+    # Hashed build files never change: cache for a year.
+    location /assets/ {
+        try_files $uri =404;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        include /etc/nginx/snippets/security-headers.conf;
+    }
+
+    # Everything else is the single-page app. index.html must revalidate so a new
+    # deploy shows up at once.
+    location / {
+        try_files $uri /index.html;
+        add_header Cache-Control "no-cache";
+        include /etc/nginx/snippets/security-headers.conf;
+    }
+}
